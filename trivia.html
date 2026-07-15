@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyForge — Flashcard & Trivia Hub</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <style>
+        :root {
+            --bg: #0d1117;
+            --bg-raised: #161b22;
+            --card: #1c2333;
+            --border: #30363d;
+            --fg: #e6edf3;
+            --fg-muted: #7d8590;
+            --accent: #e8a838;
+            --accent-glow: rgba(232, 168, 56, 0.2);
+            --success: #3fb950;
+            --danger: #f85149;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Elements */
+        .bg-grid {
+            position: fixed; inset: 0; z-index: 0;
+            background-image: 
+                linear-gradient(rgba(232,168,56,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(232,168,56,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+        
+        .orb {
+            position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0;
+            animation: float 15s infinite ease-in-out;
+        }
+        .orb-1 { width: 400px; height: 400px; background: rgba(232,168,56,0.08); top: -10%; left: -5%; }
+        .orb-2 { width: 300px; height: 300px; background: rgba(63,185,80,0.06); bottom: -5%; right: -5%; animation-delay: -5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 30px); }
+        }
+
+        /* Tab Active State */
+        .tab-active {
+            color: var(--accent) !important;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        /* Flashcard Flip Animation */
+        .flip-card { perspective: 1000px; }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; padding: 2rem; text-align: center;
+            border-radius: 1rem; border: 1px solid var(--border);
+            background: var(--card); box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .flip-card-back { transform: rotateY(180deg); background: linear-gradient(135deg, #1c2333 0%, #252f3f 100%); }
+
+        /* Trivia Option Hover */
+        .trivia-option {
+            transition: all 0.2s ease; cursor: pointer; border: 1px solid var(--border);
+        }
+        .trivia-option:hover:not(.disabled) { 
+            border-color: var(--accent); background: var(--accent-glow); transform: translateY(-2px); 
+        }
+        
+        /* Correct/Wrong States */
+        .correct { border-color: var(--success) !important; background: rgba(63,185,80,0.15) !important; color: var(--success) !important; }
+        .wrong { border-color: var(--danger) !important; background: rgba(248,81,73,0.15) !important; color: var(--danger) !important; }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem; padding: 1rem 1.5rem;
+            border-radius: 0.5rem; background: var(--bg-raised); border: 1px solid var(--border);
+            color: var(--fg); z-index: 1000; transform: translateY(100px); opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        
+        input, select, textarea {
+            background: var(--bg) !important; border: 1px solid var(--border) !important; 
+            color: var(--fg) !important; outline: none !important;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; }
+    </style>
+</head>
+<body class="relative">
+    <!-- Background Elements -->
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Main App Container -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 py-8 sm:py-12">
+        
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-5xl md:text-6xl font-bold font-['Playfair_Display'] tracking-tight text-[var(--fg)]">
+                Study<span class="text-[var(--accent)]">Forge</span>
+            </h1>
+            <p class="text-[var(--fg-muted)] mt-2 text-lg tracking-wide">Create flashcards. Test your knowledge. Master your studies.</p>
+        </header>
+
+        <!-- Tabs -->
+        <div class="flex justify-center border-b border-[var(--border)] mb-8">
+            <button onclick="switchTab('flashcards')" id="tab-flashcards" class="px-6 py-3 text-lg font-semibold tab-active transition-colors flex items-center gap-2">
+                <i data-lucide="layers" class="w-5 h-5"></i> Flashcards
+            </button>
+            <button onclick="switchTab('trivia')" id="tab-trivia" class="px-6 py-3 text-lg font-semibold text-[var(--fg-muted)] transition-colors flex items-center gap-2">
+                <i data-lucide="brain" class="w-5 h-5"></i> Trivia Hub
+            </button>
+        </div>
+
+        <!-- ==================== FLASHCARDS SECTION ==================== -->
+        <main id="section-flashcards">
+            <div class="grid md:grid-cols-3 gap-6">
+                
+                <!-- Create Flashcard Form -->
+                <div class="md:col-span-1 bg-[var(--bg-raised)] border border-[var(--border)] rounded-xl p-6 h-fit">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-[var(--accent)]"></i> Create Card
+                    </h2>
+                    <form id="flashcard-form" class="flex flex-col gap-4">
+                        <div>
+                            <label class="block text-sm text-[var(--fg-muted)] mb-1">Front (Question)</label>
+                            <textarea id="card-front" rows="3" class="w-full rounded-lg p-2 text-sm resize-none" required placeholder="e.g., What is the powerhouse of the cell?"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-[var(--fg-muted)] mb-1">Back (Answer)</label>
+                            <textarea id="card-back" rows="3" class="w-full rounded-lg p-2 text-sm resize-none" required placeholder="e.g., The Mitochondria"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-[var(--accent)] text-[var(--bg)] font-bold py-2 rounded-lg hover:brightness-110 transition-all active:scale-95">
+                            Save Card
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Flashcard Display & List -->
+                <div class="md:col-span-2 flex flex-col gap-6">
+                    
+                    <!-- Active Flip Card -->
+                    <div id="flashcard-display" class="hidden">
+                        <div class="flip-card w-full h-72 cursor-pointer" onclick="flipCard()">
+                            <div class="flip-card-inner" id="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <span class="text-xs uppercase tracking-widest text-[var(--fg-muted)] mb-3 absolute top-6">Question</span>
+                                    <p id="card-display-front" class="text-xl font-semibold"></p>
+                                </div>
+                                <div class="flip-card-back">
+                                    <span class="text-xs uppercase tracking-widest text-[var(--success)] mb-3 absolute top-6">Answer</span>
+                                    <p id="card-display-back" class="text-xl font-semibold text-[var(--success)]"></p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Controls -->
+                        <div class="flex justify-between items-center mt-4">
+                            <button onclick="prevCard()" class="p-2 rounded-lg bg-[var(--bg-raised)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                            </button>
+                            <p class="text-[var(--fg-muted)] font-medium" id="card-counter">1 / 1</p>
+                            <button onclick="nextCard()" class="p-2 rounded-lg bg-[var(--bg-raised)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors">
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="flashcard-empty" class="text-center p-10 border border-dashed border-[var(--border)] rounded-xl">
+                        <i data-lucide="inbox" class="w-12 h-12 mx-auto text-[var(--fg-muted)] mb-3"></i>
+                        <p class="text-[var(--fg-muted)]">No flashcards yet. Create one to get started!</p>
+                    </div>
+
+                    <!-- Saved Cards List -->
+                    <div class="mt-4">
+                        <h3 class="text-sm uppercase tracking-widest text-[var(--fg-muted)] mb-3 border-b border-[var(--border)] pb-2">Saved Cards</h3>
+                        <div id="card-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== TRIVIA SECTION ==================== -->
+        <main id="section-trivia" class="hidden">
+            <div class="grid md:grid-cols-3 gap-6">
+                
+                <!-- Trivia Settings -->
+                <div class="md:col-span-1 bg-[var(--bg-raised)] border border-[var(--border)] rounded-xl p-6 h-fit">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i data-lucide="settings" class="w-5 h-5 text-[var(--accent)]"></i> Trivia Setup
+                    </h2>
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            <label class="block text-sm text-[var(--fg-muted)] mb-1">Category</label>
+                            <select id="trivia-category" class="w-full rounded-lg p-2 text-sm">
+                                <option value="9">General Knowledge</option>
+                                <option value="18">Science: Computers</option>
+                                <option value="19">Science: Mathematics</option>
+                                <option value="17">Science & Nature</option>
+                                <option value="23">History</option>
+                                <option value="22">Geography</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-[var(--fg-muted)] mb-1">Difficulty</label>
+                            <select id="trivia-difficulty" class="w-full rounded-lg p-2 text-sm">
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <button onclick="fetchTrivia()" id="start-trivia-btn" class="w-full bg-[var(--accent)] text-[var(--bg)] font-bold py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            <i data-lucide="play" class="w-4 h-4"></i> Start Trivia
+                        </button>
+
+                        <!-- Score Board -->
+                        <div class="mt-4 pt-4 border-t border-[var(--border)]">
+                            <h3 class="text-sm uppercase tracking-widest text-[var(--fg-muted)] mb-3">High Scores</h3>
+                            <div class="flex flex-col gap-2" id="high-scores-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trivia Game Area -->
+                <div class="md:col-span-2">
+                    <div id="trivia-empty" class="text-center p-10 border border-dashed border-[var(--border)] rounded-xl">
+                        <i data-lucide="help-circle" class="w-12 h-12 mx-auto text-[var(--fg-muted)] mb-3"></i>
+                        <p class="text-[var(--fg-muted)]">Configure your settings and hit Start to begin!</p>
+                    </div>
+
+                    <div id="trivia-game" class="hidden">
+                        <!-- Loading State -->
+                        <div id="trivia-loading" class="hidden text-center py-20">
+                            <div class="w-8 h-8 border-2 border-t-transparent border-[var(--accent)] rounded-full animate-spin mx-auto mb-3"></div>
+                            <p class="text-[var(--fg-muted)]">Generating questions via API...</p>
+                        </div>
+
+                        <!-- Active Question -->
+                        <div id="trivia-active" class="hidden">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="px-3 py-1 rounded-full bg-[var(--bg-raised)] border border-[var(--border)] text-xs font-semibold uppercase tracking-wider" id="trivia-diff-badge">Easy</span>
+                                <p class="font-bold text-[var(--accent)]">Question <span id="q-num">1</span>/5</p>
+                            </div>
+                            <div class="bg-[var(--bg-raised)] border border-[var(--border)] rounded-xl p-6 mb-6">
+                                <h2 class="text-xl font-semibold leading-relaxed" id="trivia-question">Loading question...</h2>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="trivia-options">
+                                <!-- Options injected by JS -->
+                            </div>
+                            <div class="mt-6 text-right hidden" id="next-q-wrapper">
+                                <button onclick="loadNextQuestion()" class="bg-[var(--accent)] text-[var(--bg)] font-bold py-2 px-6 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-2 ml-auto">
+                                    Next Question <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Results Screen -->
+                        <div id="trivia-results" class="hidden text-center py-10">
+                            <i data-lucide="trophy" class="w-16 h-16 mx-auto text-[var(--accent)] mb-4"></i>
+                            <h2 class="text-3xl font-bold mb-2">Trivia Complete!</h2>
+                            <p class="text-xl text-[var(--fg-muted)] mb-6">You scored <span id="final-score" class="text-[var(--accent)] font-bold">0</span> out of 5</p>
+                            <button onclick="resetTrivia()" class="bg-[var(--bg-raised)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--fg)] font-bold py-2 px-6 rounded-lg transition-colors">
+                                Play Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & DATA
+        // ==========================================
+        let flashcards = JSON.parse(localStorage.getItem('studyforge-flashcards')) || [];
+        let highScores = JSON.parse(localStorage.getItem('studyforge-scores')) || [];
+        let currentCardIndex = 0;
+
+        let triviaQuestions = [];
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+        
+        // Show toast notifications instead of alert()
+        function showToast(message, type = 'default') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.borderLeft = type === 'success' ? '4px solid var(--success)' : type === 'error' ? '4px solid var(--danger)' : '4px solid var(--accent)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Decode HTML entities from API response
+        function decodeHTML(html) {
+            const txt = document.createElement("textarea");
+            txt.innerHTML = html;
+            return txt.value;
+        }
+
+        // Tab Switching Logic
+        function switchTab(tab) {
+            document.getElementById('section-flashcards').classList.toggle('hidden', tab !== 'flashcards');
+            document.getElementById('section-trivia').classList.toggle('hidden', tab !== 'trivia');
+            
+            document.getElementById('tab-flashcards').classList.toggle('tab-active', tab === 'flashcards');
+            document.getElementById('tab-flashcards').classList.toggle('text-[var(--fg-muted)]', tab !== 'flashcards');
+            
+            document.getElementById('tab-trivia').classList.toggle('tab-active', tab === 'trivia');
+            document.getElementById('tab-trivia').classList.toggle('text-[var(--fg-muted)]', tab !== 'trivia');
+        }
+
+        // Re-initialize Lucide Icons after DOM changes
+        function refreshIcons() { lucide.createIcons(); }
+
+        // ==========================================
+        // FLASHCARD LOGIC (DOM & localStorage)
+        // ==========================================
+
+        function renderFlashcards() {
+            const listEl = document.getElementById('card-list');
+            const displayEl = document.getElementById('flashcard-display');
+            const emptyEl = document.getElementById('flashcard-empty');
+            
+            // Handle empty state
+            if (flashcards.length === 0) {
+                displayEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            displayEl.classList.remove('hidden');
+
+            // Ensure index is in bounds
+            if (currentCardIndex >= flashcards.length) currentCardIndex = flashcards.length - 1;
+            if (currentCardIndex < 0) currentCardIndex = 0;
+
+            // Update Main Flip Card
+            const card = flashcards[currentCardIndex];
+            document.getElementById('card-display-front').textContent = card.front;
+            document.getElementById('card-display-back').textContent = card.back;
+            document.getElementById('card-counter').textContent = `${currentCardIndex + 1} / ${flashcards.length}`;
+            
+            // Reset flip state on render
+            document.querySelector('.flip-card').classList.remove('flipped');
+
+            // Render list
+            listEl.innerHTML = '';
+            flashcards.forEach((c, index) => {
+                const item = document.createElement('div');
+                item.className = `flex items-center justify-between p-3 rounded-lg border transition-colors cursor-pointer ${index === currentCardIndex ? 'bg-[var(--accent-glow)] border-[var(--accent)]' : 'bg-[var(--bg-raised)] border-[var(--border)] hover:border-[var(--fg-muted)]'}`;
+                
+                item.innerHTML = `
+                    <span class="text-sm truncate flex-1 mr-2" onclick="selectCard(${index})">${c.front}</span>
+                    <button onclick="deleteCard(${index})" class="text-[var(--fg-muted)] hover:text-[var(--danger)] transition-colors flex-shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                listEl.appendChild(item);
+            });
+
+            refreshIcons();
+            localStorage.setItem('studyforge-flashcards', JSON.stringify(flashcards));
+        }
+
+        function flipCard() {
+            document.querySelector('.flip-card').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentCardIndex < flashcards.length - 1) {
+                currentCardIndex++;
+                renderFlashcards();
+            }
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                renderFlashcards();
+            }
+        }
+
+        function selectCard(index) {
+            currentCardIndex = index;
+            renderFlashcards();
+        }
+
+        function deleteCard(index) {
+            flashcards.splice(index, 1);
+            showToast('Flashcard deleted', 'error');
+            renderFlashcards();
+        }
+
+        // Event Listener for Form Submission
+        document.getElementById('flashcard-form').addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent page reload
+            
+            const frontVal = document.getElementById('card-front').value.trim();
+            const backVal = document.getElementById('card-back').value.trim();
+
+            if (!frontVal || !backVal) return;
+
+            // Add to array
+            flashcards.push({ front: frontVal, back: backVal });
+            currentCardIndex = flashcards.length - 1; // Go to new card
+            
+            // Clear form
+            this.reset();
+            showToast('Flashcard created successfully!', 'success');
+            renderFlashcards();
+        });
+
+
+        // ==========================================
+        // TRIVIA LOGIC (Fetch API & DOM)
+        // ==========================================
+
+        async function fetchTrivia() {
+            const category = document.getElementById('trivia-category').value;
+            const difficulty = document.getElementById('trivia-difficulty').value;
+            
+            // Show loading, hide others
+            document.getElementById('trivia-empty').classList.add('hidden');
+            document.getElementById('trivia-results').classList.add('hidden');
+            document.getElementById('trivia-active').classList.add('hidden');
+            document.getElementById('trivia-loading').classList.remove('hidden');
+            document.getElementById('trivia-game').classList.remove('hidden');
+
+            const url = `https://opentdb.com/api.php?amount=5&category=${category}&difficulty=${difficulty}&type=multiple`;
+
+            try {
+                // FETCH API CALL
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                
+                if (data.response_code !== 0) {
+                    throw new Error('No questions found for this combination');
+                }
+
+                triviaQuestions = data.results;
+                currentQuestionIndex = 0;
+                currentScore = 0;
+                
+                loadQuestion();
+
+            } catch (error) {
+                console.error("Error fetching trivia:", error);
+                showToast('Failed to fetch questions. Try different settings.', 'error');
+                document.getElementById('trivia-game').classList.add('hidden');
+                document.getElementById('trivia-empty').classList.remove('hidden');
+            }
+        }
+
+        function loadQuestion() {
+            document.getElementById('trivia-loading').classList.add('hidden');
+            document.getElementById('trivia-active').classList.remove('hidden');
+            document.getElementById('next-q-wrapper').classList.add('hidden');
+
+            const q = triviaQuestions[currentQuestionIndex];
+            
+            // Update UI
+            document.getElementById('q-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('trivia-question').textContent = decodeHTML(q.question);
+            
+            const diffBadge = document.getElementById('trivia-diff-badge');
+            diffBadge.textContent = q.difficulty;
+            diffBadge.style.color = q.difficulty === 'hard' ? 'var(--danger)' : q.difficulty === 'medium' ? 'var(--accent)' : 'var(--success)';
+
+            // Combine correct and incorrect answers, then shuffle
+            let answers = [...q.incorrect_answers, q.correct_answer];
+            answers = answers.sort(() => Math.random() - 0.5);
+
+            const optionsEl = document.getElementById('trivia-options');
+            optionsEl.innerHTML = '';
+
+            answers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'trivia-option p-4 rounded-lg bg-[var(--bg-raised)] text-left font-medium';
+                btn.textContent = decodeHTML(answer);
+                
+                // EVENT HANDLING: Check answer on click
+                btn.onclick = () => checkAnswer(btn, answer, q.correct_answer);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(clickedBtn, selectedAnswer, correctAnswer) {
+            const allBtns = document.querySelectorAll('.trivia-option');
+            
+            // Disable all buttons after selection
+            allBtns.forEach(btn => {
+                btn.classList.add('disabled');
+                btn.style.pointerEvents = 'none';
+            });
+
+            // Highlight right/wrong
+            if (selectedAnswer === correctAnswer) {
+                clickedBtn.classList.add('correct');
+                currentScore++;
+            } else {
+                clickedBtn.classList.add('wrong');
+                // Reveal the correct answer
+                allBtns.forEach(btn => {
+                    if (btn.textContent === decodeHTML(correctAnswer)) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // Show Next button (or finish)
+            const nextWrapper = document.getElementById('next-q-wrapper');
+            nextWrapper.classList.remove('hidden');
+            
+            if (currentQuestionIndex === 4) {
+                nextWrapper.innerHTML = `<button onclick="showResults()" class="bg-[var(--accent)] text-[var(--bg)] font-bold py-2 px-6 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-2 ml-auto">
+                    Finish Quiz <i data-lucide="check" class="w-4 h-4"></i>
+                </button>`;
+                refreshIcons();
+            }
+        }
+
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('trivia-active').classList.add('hidden');
+            document.getElementById('trivia-results').classList.remove('hidden');
+            document.getElementById('final-score').textContent = currentScore;
+
+            // Save score to localStorage
+            const settings = {
+                category: document.getElementById('trivia-category').selectedOptions[0].text,
+                difficulty: document.getElementById('trivia-difficulty').value,
+                score: currentScore,
+                date: new Date().toLocaleDateString()
+            };
+            highScores.push(settings);
+            if (highScores.length > 5) highScores = highScores.slice(-5); // Keep top 5 recent
+            
+            localStorage.setItem('studyforge-scores', JSON.stringify(highScores));
+            renderHighScores();
+        }
+
+        function resetTrivia() {
+            document.getElementById('trivia-game').classList.add('hidden');
+            document.getElementById('trivia-empty').classList.remove('hidden');
+            // Reset the next button HTML back to default
+            document.getElementById('next-q-wrapper').innerHTML = `<button onclick="loadNextQuestion()" class="bg-[var(--accent)] text-[var(--bg)] font-bold py-2 px-6 rounded-lg hover:brightness-110 transition-all active:scale-95 flex items-center gap-2 ml-auto">
+                Next Question <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>`;
+        }
+
+        function renderHighScores() {
+            const listEl = document.getElementById('high-scores-list');
+            if (highScores.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-[var(--fg-muted)]">No scores yet.</p>`;
+                return;
+            }
+            
+            listEl.innerHTML = '';
+            // Show newest first
+            [...highScores].reverse().forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-2 bg-[var(--bg)] rounded border border-[var(--border)] text-xs';
+                div.innerHTML = `
+                    <span class="text-[var(--fg-muted)]">${s.category} (${s.difficulty})</span>
+                    <span class="font-bold text-[var(--accent)]">${s.score}/5</span>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+
+        // ==========================================
+        // INITIALIZATION ON PAGE LOAD
+        // ==========================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderFlashcards();
+            renderHighScores();
+        });
+
+    </script>
+</body>
+</html>
