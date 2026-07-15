@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise — Finance & Expense Tracker</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-raised: #1e293b;
+            --card: #273549;
+            --border: #334155;
+            --fg: #f8fafc;
+            --fg-muted: #94a3b8;
+            --accent: #34d399; /* Emerald */
+            --accent-glow: rgba(52, 211, 153, 0.15);
+            --danger: #f87171;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 { font-family: 'DM Serif Display', serif; }
+
+        /* Animated Background */
+        .bg-pattern {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(52,211,153,0.1) 0%, transparent 60%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-raised); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* Form Inputs */
+        input, select, textarea {
+            background: var(--bg) !important; border: 1px solid var(--border) !important; 
+            color: var(--fg) !important; outline: none !important; transition: border-color 0.2s;
+        }
+        input:focus, select:focus { border-color: var(--accent) !important; }
+
+        /* Category Bar Chart Animation */
+        .cat-bar {
+            transition: width 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Expense Item Hover */
+        .expense-item {
+            transition: all 0.2s ease;
+        }
+        .expense-item:hover {
+            background: var(--card) !important;
+            border-color: var(--accent) !important;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem; padding: 1rem 1.5rem;
+            border-radius: 0.5rem; background: var(--bg-raised); border: 1px solid var(--border);
+            color: var(--fg); z-index: 1000; transform: translateY(100px); opacity: 0;
+            transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        /* Filter Buttons */
+        .filter-btn {
+            transition: all 0.2s;
+        }
+        .filter-btn.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body class="relative">
+    <!-- Background -->
+    <div class="bg-pattern"></div>
+    
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Main App Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 py-8 sm:py-12">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4 border-b border-[var(--border)] pb-6">
+            <div>
+                <h1 class="text-4xl md:text-5xl text-[var(--fg)]">Spend<span class="text-[var(--accent)]">Wise</span></h1>
+                <p class="text-[var(--fg-muted)] mt-1">Track expenses. Convert currencies. Save money.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-[var(--bg-raised)] border border-[var(--border)] rounded-lg p-2">
+                <i data-lucide="globe" class="w-5 h-5 text-[var(--accent)] ml-2"></i>
+                <label class="text-sm text-[var(--fg-muted)]">Base Currency:</label>
+                <!-- INR is now first and default -->
+                <select id="base-currency" onchange="changeBaseCurrency()" class="bg-transparent border-none text-[var(--fg)] font-semibold focus:ring-0 !border-0 !bg-transparent p-0 pr-2">
+                    <option value="INR">INR</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="CAD">CAD</option>
+                    <option value="AUD">AUD</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Add Expense & Converter -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                
+                <!-- Add Expense Form -->
+                <div class="bg-[var(--bg-raised)] border border-[var(--border)] rounded-xl p-6">
+                    <h2 class="text-xl mb-4 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-[var(--accent)]"></i> Add Expense
+                    </h2>
+                    <form id="expense-form" class="flex flex-col gap-4">
+                        <div>
+                            <label class="block text-sm text-[var(--fg-muted)] mb-1">Description</label>
+                            <input type="text" id="exp-desc" required placeholder="e.g., Coffee with friends" class="w-full rounded-lg p-2 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm text-[var(--fg-muted)] mb-1">Amount</label>
+                                <input type="number" id="exp-amount" required step="0.01" min="0" placeholder="10.00" class="w-full rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-[var(--fg-muted)] mb-1">Currency</label>
+                                <!-- INR is now first and default -->
+                                <select id="exp-currency" class="w-full rounded-lg p-2 text-sm">
+                                    <option value="INR">INR</option>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="CAD">CAD</option>
+                                    <option value="AUD">AUD</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm text-[var(--fg-muted)] mb-1">Category</label>
+                                <select id="exp-category" class="w-full rounded-lg p-2 text-sm">
+                                    <option value="Food">Food</option>
+                                    <option value="Transport">Transport</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Bills">Bills</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-[var(--fg-muted)] mb-1">Date</label>
+                                <input type="date" id="exp-date" required class="w-full rounded-lg p-2 text-sm">
+                            </div>
+                        </div>
+                        
+                        <!-- Conversion Indicator -->
+                        <div id="conversion-status" class="hidden text-xs text-[var(--fg-muted)] bg-[var(--bg)] p-2 rounded-lg flex items-center gap-2">
+                            <div class="w-3 h-3 border-2 border-t-transparent border-[var(--accent)] rounded-full animate-spin"></div>
+                            <span>Fetching live exchange rate...</span>
+                        </div>
+
+                        <button type="submit" id="add-expense-btn" class="w-full bg-[var(--accent)] text-[var(--bg)] font-bold py-2 rounded-lg hover:brightness-110 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            Add Expense
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Summary -->
+                <div class="bg-[var(--bg-raised)] border border-[var(--border)] rounded-xl p-6">
+                    <h2 class="text-xl mb-4 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-[var(--accent)]"></i> Breakdown
+                    </h2>
+                    <div id="category-bars" class="flex flex-col gap-3">
+                        <p class="text-sm text-[var(--fg-muted)] text-center py-4">Add expenses to see breakdown</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Expenses List -->
+            <div class="lg:col-span-2 bg-[var(--bg-raised)] border border-[var(--border)] rounded-xl p-6 flex flex-col">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <h2 class="text-xl flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-5 h-5 text-[var(--accent)]"></i> Total Spent: 
+                        <span id="total-spent" class="text-[var(--accent)]">0.00 INR</span>
+                    </h2>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-2 mb-6 border-b border-[var(--border)] pb-4" id="filter-container">
+                    <button onclick="setFilter('All')" class="filter-btn active px-3 py-1 text-sm rounded-full border border-[var(--border)] bg-[var(--bg)]">All</button>
+                    <button onclick="setFilter('Food')" class="filter-btn px-3 py-1 text-sm rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]">Food</button>
+                    <button onclick="setFilter('Transport')" class="filter-btn px-3 py-1 text-sm rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]">Transport</button>
+                    <button onclick="setFilter('Shopping')" class="filter-btn px-3 py-1 text-sm rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]">Shopping</button>
+                    <button onclick="setFilter('Bills')" class="filter-btn px-3 py-1 text-sm rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]">Bills</button>
+                    <button onclick="setFilter('Entertainment')" class="filter-btn px-3 py-1 text-sm rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]">Entertainment</button>
+                    <button onclick="setFilter('Other')" class="filter-btn px-3 py-1 text-sm rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]">Other</button>
+                </div>
+
+                <!-- List -->
+                <div id="expense-list" class="flex flex-col gap-3 overflow-y-auto pr-1" style="max-height: 65vh;">
+                    <div id="empty-state" class="flex flex-col items-center justify-center py-20 text-[var(--fg-muted)]">
+                        <i data-lucide="receipt" class="w-16 h-16 mb-4 opacity-30"></i>
+                        <p>No expenses logged yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & DATA
+        // ==========================================
+        let expenses = JSON.parse(localStorage.getItem('spendwise-expenses')) || [];
+        // Default changed to 'INR'
+        let baseCurrency = localStorage.getItem('spendwise-currency') || 'INR';
+        let activeFilter = 'All';
+
+        // Category Color Map
+        const catColors = {
+            'Food': '#34d399',
+            'Transport': '#60a5fa',
+            'Shopping': '#f472b6',
+            'Bills': '#fbbf24',
+            'Entertainment': '#a78bfa',
+            'Other': '#94a3b8'
+        };
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+
+        function showToast(message, type = 'default') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.borderLeft = type === 'success' ? '4px solid var(--accent)' : type === 'error' ? '4px solid var(--danger)' : '4px solid var(--fg-muted)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function saveData() {
+            localStorage.setItem('spendwise-expenses', JSON.stringify(expenses));
+            localStorage.setItem('spendwise-currency', baseCurrency);
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00'); // Ensure correct timezone parsing
+            return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // ==========================================
+        // FETCH API - CURRENCY CONVERSION
+        // ==========================================
+        
+        async function convertCurrency(amount, fromCurrency, toCurrency) {
+            if (fromCurrency === toCurrency) return amount;
+            
+            try {
+                // Frankfurter API endpoint
+                const url = `https://api.frankfurter.app/latest?amount=${amount}&from=${fromCurrency}&to=${toCurrency}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) throw new Error('API Error');
+                
+                const data = await response.json();
+                return data.rates[toCurrency];
+            } catch (error) {
+                console.error("Conversion failed:", error);
+                showToast("Currency conversion failed. Check connection.", 'error');
+                return null; // Return null to indicate failure
+            }
+        }
+
+        // ==========================================
+        // CORE LOGIC - DOM & EVENTS
+        // ==========================================
+
+        // 1. FORM SUBMISSION
+        document.getElementById('expense-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const desc = document.getElementById('exp-desc').value.trim();
+            const amount = parseFloat(document.getElementById('exp-amount').value);
+            const currency = document.getElementById('exp-currency').value;
+            const category = document.getElementById('exp-category').value;
+            const date = document.getElementById('exp-date').value;
+
+            if (!desc || isNaN(amount) || amount <= 0 || !date) {
+                showToast("Please fill all fields correctly.", 'error');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.getElementById('add-expense-btn');
+            const statusDiv = document.getElementById('conversion-status');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<div class="w-4 h-4 border-2 border-t-transparent border-[var(--bg)] rounded-full animate-spin"></div> Processing...`;
+            statusDiv.classList.remove('hidden');
+
+            // Fetch conversion if needed
+            let convertedAmount = amount;
+            if (currency !== baseCurrency) {
+                const result = await convertCurrency(amount, currency, baseCurrency);
+                if (result !== null) {
+                    convertedAmount = result;
+                } else {
+                    // Fallback if API fails but we still want to add the expense
+                    convertedAmount = amount; 
+                    showToast("Added without conversion. API unreachable.", 'error');
+                }
+            }
+
+            // Create expense object
+            const newExpense = {
+                id: Date.now(),
+                description: desc,
+                originalAmount: amount,
+                originalCurrency: currency,
+                convertedAmount: Math.round(convertedAmount * 100) / 100,
+                category: category,
+                date: date
+            };
+
+            expenses.push(newExpense);
+            saveData();
+            
+            // Reset form & UI
+            this.reset();
+            document.getElementById('exp-date').value = new Date().toISOString().split('T')[0]; // Reset to today
+            document.getElementById('exp-currency').value = baseCurrency; // Default to base currency for next entry
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `Add Expense`;
+            statusDiv.classList.add('hidden');
+
+            showToast(`Added ${desc} (${currency} ${amount})`, 'success');
+            renderAll();
+        });
+
+        // 2. DELETE EXPENSE
+        function deleteExpense(id) {
+            expenses = expenses.filter(exp => exp.id !== id);
+            saveData();
+            showToast('Expense removed', 'error');
+            renderAll();
+        }
+
+        // 3. FILTERS
+        function setFilter(category) {
+            activeFilter = category;
+            
+            // Update button styles
+            const btns = document.querySelectorAll('.filter-btn');
+            btns.forEach(btn => {
+                if (btn.textContent === category) {
+                    btn.classList.add('active', 'text-[var(--accent)]');
+                    btn.classList.remove('text-[var(--fg-muted)]');
+                } else {
+                    btn.classList.remove('active', 'text-[var(--accent)]');
+                    btn.classList.add('text-[var(--fg-muted)]');
+                }
+            });
+            
+            renderExpenseList();
+        }
+
+        // 4. BASE CURRENCY CHANGE
+        async function changeBaseCurrency() {
+            const newCurrency = document.getElementById('base-currency').value;
+            if (newCurrency === baseCurrency) return;
+
+            showToast("Recalculating all expenses...", 'default');
+            
+            const uniqueCurrencies = [...new Set(expenses.map(e => e.originalCurrency))].filter(c => c !== newCurrency);
+            
+            // Fetch all rates at once relative to the new base currency
+            if (uniqueCurrencies.length > 0) {
+                try {
+                    const url = `https://api.frankfurter.app/latest?from=${newCurrency}&to=${uniqueCurrencies.join(',')}`;
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    
+                    // Update all expenses
+                    expenses.forEach(exp => {
+                        if (exp.originalCurrency === newCurrency) {
+                            exp.convertedAmount = exp.originalAmount;
+                        } else {
+                            // Rate is Base -> Foreign. We need Foreign -> Base. So we divide by the rate.
+                            const rate = data.rates[exp.originalCurrency];
+                            exp.convertedAmount = Math.round((exp.originalAmount / rate) * 100) / 100;
+                        }
+                    });
+                    
+                    baseCurrency = newCurrency;
+                    saveData();
+                    showToast("Currency updated successfully!", 'success');
+                    
+                } catch (error) {
+                    console.error(error);
+                    showToast("Failed to update rates. Try again.", 'error');
+                    document.getElementById('base-currency').value = baseCurrency; // Revert dropdown
+                    return;
+                }
+            } else {
+                baseCurrency = newCurrency;
+                saveData();
+            }
+            
+            renderAll();
+        }
+
+        // ==========================================
+        // RENDERING FUNCTIONS (DOM MANIPULATION)
+        // ==========================================
+
+        function renderAll() {
+            renderExpenseList();
+            renderSummary();
+            renderCategoryBreakdown();
+        }
+
+        function renderExpenseList() {
+            const listEl = document.getElementById('expense-list');
+            
+            const filtered = activeFilter === 'All' ? expenses : expenses.filter(e => e.category === activeFilter);
+            
+            // Sort by date descending
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div id="empty-state" class="flex flex-col items-center justify-center py-20 text-[var(--fg-muted)]">
+                    <i data-lucide="receipt" class="w-16 h-16 mb-4 opacity-30"></i>
+                    <p>No expenses found for this filter.</p>
+                </div>`;
+                refreshIcons();
+                return;
+            }
+
+            listEl.innerHTML = '';
+            
+            filtered.forEach(exp => {
+                const div = document.createElement('div');
+                div.className = 'expense-item flex items-center justify-between bg-[var(--bg)] border border-[var(--border)] rounded-lg p-4';
+                
+                const isConverted = exp.originalCurrency !== baseCurrency;
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-3 h-3 rounded-full flex-shrink-0" style="background: ${catColors[exp.category]}"></div>
+                        <div class="min-w-0">
+                            <p class="font-semibold truncate">${exp.description}</p>
+                            <p class="text-xs text-[var(--fg-muted)]">
+                                ${formatDate(exp.date)} &bull; ${exp.category}
+                                ${isConverted ? `<span class="text-[var(--accent)] opacity-75">(${exp.originalCurrency} ${exp.originalAmount.toFixed(2)})</span>` : ''}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 pl-4">
+                        <div class="text-right">
+                            <p class="font-bold text-[var(--accent)]">${baseCurrency} ${exp.convertedAmount.toFixed(2)}</p>
+                        </div>
+                        <button onclick="deleteExpense(${exp.id})" class="text-[var(--fg-muted)] hover:text-[var(--danger)] transition-colors flex-shrink-0">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(div);
+            });
+
+            refreshIcons();
+        }
+
+        function renderSummary() {
+            const total = expenses.reduce((sum, exp) => sum + exp.convertedAmount, 0);
+            document.getElementById('total-spent').textContent = `${baseCurrency} ${total.toFixed(2)}`;
+        }
+
+        function renderCategoryBreakdown() {
+            const container = document.getElementById('category-bars');
+            container.innerHTML = '';
+
+            const totalSpent = expenses.reduce((sum, exp) => sum + exp.convertedAmount, 0);
+            if (totalSpent === 0) {
+                container.innerHTML = `<p class="text-sm text-[var(--fg-muted)] text-center py-4">Add expenses to see breakdown</p>`;
+                return;
+            }
+
+            // Calculate totals per category
+            const catTotals = expenses.reduce((acc, exp) => {
+                acc[exp.category] = (acc[exp.category] || 0) + exp.convertedAmount;
+                return acc;
+            }, {});
+
+            // Sort categories by amount
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+            sortedCats.forEach(([cat, amount]) => {
+                const percent = ((amount / totalSpent) * 100).toFixed(1);
+                const div = document.createElement('div');
+                div.className = 'flex flex-col gap-1';
+                div.innerHTML = `
+                    <div class="flex justify-between text-sm">
+                        <span class="font-medium">${cat}</span>
+                        <span class="text-[var(--fg-muted)]">${baseCurrency} ${amount.toFixed(2)} (${percent}%)</span>
+                    </div>
+                    <div class="w-full bg-[var(--bg)] rounded-full h-2 overflow-hidden">
+                        <div class="cat-bar h-full rounded-full" style="width: 0%; background: ${catColors[cat]}"></div>
+                    </div>
+                `;
+                container.appendChild(div);
+                
+                // Trigger animation on next frame
+                requestAnimationFrame(() => {
+                    const bar = div.querySelector('.cat-bar');
+                    bar.style.width = `${percent}%`;
+                });
+            });
+        }
+
+        // Refresh Lucide Icons after DOM injection
+        function refreshIcons() { lucide.createIcons(); }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set default date to today
+            document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+            // Set saved base currency (defaults to INR now)
+            document.getElementById('base-currency').value = baseCurrency;
+            // Set the add-expense currency to match base by default
+            document.getElementById('exp-currency').value = baseCurrency;
+            
+            refreshIcons();
+            renderAll();
+        });
+
+    </script>
+</body>
+</html>
