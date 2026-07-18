@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incredible India — Explore the Magic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ========== CSS VARIABLES ========== */
+        :root {
+            --primary: #D4451A;
+            --primary-light: #F06543;
+            --primary-dark: #A83310;
+            --secondary: #1B7A3D;
+            --secondary-light: #2B8A3E;
+            --accent: #E8A317;
+            --accent-light: #F5C541;
+            --bg: #FBF7F0;
+            --bg-alt: #F3EBE0;
+            --fg: #2C1810;
+            --fg-muted: #6B4F3E;
+            --card: #FFFFFF;
+            --card-hover: #FFF9F2;
+            --border: #E0D5C8;
+            --glass-bg: rgba(255,255,255,0.75);
+            --glass-border: rgba(224,213,200,0.6);
+            --shadow: 0 8px 32px rgba(44,24,16,0.10);
+            --shadow-lg: 0 16px 48px rgba(44,24,16,0.15);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #1A1210;
+            --bg-alt: #241C18;
+            --fg: #F5EDE6;
+            --fg-muted: #B8A898;
+            --card: #2C221C;
+            --card-hover: #352A22;
+            --border: #3E322A;
+            --glass-bg: rgba(44,34,28,0.85);
+            --glass-border: rgba(62,50,42,0.7);
+            --shadow: 0 8px 32px rgba(0,0,0,0.3);
+            --shadow-lg: 0 16px 48px rgba(0,0,0,0.4);
+        }
+
+        /* ========== RESET & BASE ========== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.7;
+            overflow-x: hidden;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        h1, h2, h3, h4, h5 { font-family: 'Playfair Display', serif; line-height: 1.2; }
+
+        a { text-decoration: none; color: inherit; }
+
+        img { max-width: 100%; display: block; }
+
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+        /* ========== UTILITY CLASSES ========== */
+        .w-100 { width: 100%; }
+        .section-pad { padding: 100px 0; }
+        .text-center { text-align: center; }
+        .section-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+        .section-desc {
+            font-size: 1.05rem;
+            color: var(--fg-muted);
+            max-width: 600px;
+            margin: 0 auto 50px;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: transparent;
+            color: var(--fg);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212,69,26,0.35);
+        }
+        .btn-outline {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ========== BACKGROUND BLOBS ========== */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.18;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .blob-1 { width: 600px; height: 600px; background: var(--primary); top: -150px; right: -200px; }
+        .blob-2 { width: 500px; height: 500px; background: var(--accent); bottom: 20%; left: -200px; }
+        .blob-3 { width: 400px; height: 400px; background: var(--secondary); top: 50%; right: 10%; }
+
+        [data-theme="dark"] .bg-blob { opacity: 0.08; }
+
+        /* ========== NAVBAR ========== */
+        #navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 18px 0;
+            transition: all var(--transition);
+            background: transparent;
+        }
+        #navbar.scrolled {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 10px 0;
+            box-shadow: var(--shadow);
+        }
+        .navbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+        .logo span { color: var(--accent); }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+        .nav-links a {
+            font-weight: 500;
+            font-size: 0.95rem;
+            position: relative;
+            color: var(--fg);
+            transition: color var(--transition);
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 2px;
+            background: var(--primary);
+            transition: width var(--transition);
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        #theme-toggle {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #theme-toggle:hover { transform: rotate(30deg); }
+
+        #hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+        #hamburger span {
+            width: 26px; height: 2.5px;
+            background: var(--fg);
+            border-radius: 4px;
+            transition: all var(--transition);
+        }
+
+        /* ========== HERO ========== */
+        #home {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+        }
+        .hero-bg img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(26,12,8,0.82) 0%, rgba(44,24,16,0.55) 50%, rgba(26,12,8,0.7) 100%);
+            z-index: -1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 740px;
+            padding-top: 80px;
+        }
+        .hero-label {
+            display: inline-block;
+            background: rgba(232,163,23,0.2);
+            border: 1px solid rgba(232,163,23,0.4);
+            color: var(--accent-light);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-bottom: 24px;
+        }
+        .hero-title {
+            font-size: clamp(2.8rem, 7vw, 5rem);
+            font-weight: 900;
+            color: #FFF;
+            margin-bottom: 10px;
+            line-height: 1.05;
+        }
+        #typing-text {
+            color: var(--accent-light);
+            min-height: 1.2em;
+        }
+        #typing-text .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 0.9em;
+            background: var(--accent-light);
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink { 0%,100%{ opacity:1; } 50%{ opacity:0; } }
+
+        .hero-desc {
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 36px;
+            max-width: 520px;
+            line-height: 1.8;
+        }
+        .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+        .hero-buttons .btn-primary {
+            padding: 16px 36px;
+            font-size: 1.05rem;
+            border-radius: 50px;
+        }
+        .hero-buttons .btn-outline {
+            padding: 14px 34px;
+            font-size: 1.05rem;
+            border-radius: 50px;
+            border-color: rgba(255,255,255,0.4);
+            color: #fff;
+        }
+        .hero-buttons .btn-outline:hover {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 48px;
+            margin-top: 60px;
+            padding-top: 36px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+        .hero-stat h3 {
+            font-size: 2.2rem;
+            color: var(--accent-light);
+        }
+        .hero-stat p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ========== DESTINATIONS ========== */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            justify-content: center;
+        }
+        .filter-btn {
+            padding: 10px 22px;
+            border: 1.5px solid var(--border);
+            border-radius: 50px;
+            background: var(--card);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--fg-muted);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 50px;
+            padding: 8px 20px;
+            min-width: 240px;
+        }
+        .search-box i { color: var(--fg-muted); font-size: 0.9rem; }
+        #search-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--fg);
+            width: 100%;
+        }
+
+        /* ========== CARDS ========== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all var(--transition);
+            position: relative;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: transparent;
+        }
+        .card-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .card:hover .card-img { transform: scale(1.05); }
+        .card-img-wrap { overflow: hidden; position: relative; }
+        .card-content { padding: 22px; }
+        .card-category {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: rgba(212,69,26,0.08);
+            padding: 4px 12px;
+            border-radius: 50px;
+            margin-bottom: 10px;
+        }
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .card-desc {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    margin-bottom: 18px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical !important; /* prevent minifier removal */
+    overflow: hidden;
+    word-break: break-word;   /* handles long unbroken strings */
+    min-width: 0;             /* safety inside flex/grid */
+}
+        
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .card-footer .duration { font-size: 0.85rem; color: var(--fg-muted); }
+        .card-footer .price {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        /* ========== GALLERY ========== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 220px;
+            gap: 14px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .gallery-item.large { grid-column: span 2; grid-row: span 2; }
+        .gallery-item.tall { grid-row: span 2; }
+        .gallery-item.wide { grid-column: span 2; }
+        .gallery-item img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(26,12,8,0.8) 0%, transparent 60%);
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .gallery-overlay h3 {
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        /* ========== CONTACT ========== */
+        #contact {
+            background: var(--bg-alt);
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+        .contact-info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px;
+        }
+        .contact-info-card h3 { margin-bottom: 20px; font-size: 1.4rem; }
+        .contact-detail {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .contact-detail .icon-circle {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: rgba(212,69,26,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+        .contact-detail h4 { font-size: 1rem; margin-bottom: 2px; }
+        .contact-detail p { font-size: 0.9rem; color: var(--fg-muted); }
+
+        .contact-form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--fg-muted);
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--fg);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color var(--transition);
+            outline: none;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+        }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        /* ========== FOOTER ========== */
+        footer {
+            background: var(--fg);
+            color: rgba(255,255,255,0.7);
+            padding: 60px 0 30px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-brand .logo { margin-bottom: 16px; display: inline-block; }
+        .footer-brand p { font-size: 0.9rem; line-height: 1.8; max-width: 320px; }
+        .footer-col h4 {
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 18px;
+        }
+        .footer-col a {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            transition: color var(--transition);
+        }
+        .footer-col a:hover { color: var(--accent-light); }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        .social-links { display: flex; gap: 16px; }
+        .social-links a {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+        }
+        .social-links a:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* ========== BACK TO TOP ========== */
+        #back-to-top {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 900;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all var(--transition);
+            box-shadow: 0 4px 16px rgba(212,69,26,0.3);
+        }
+        #back-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #back-to-top:hover { background: var(--primary-dark); transform: translateY(-3px); }
+
+        /* ========== MODALS ========== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(26,12,8,0.6);
+            backdrop-filter: blur(6px);
+        }
+        .modal-content {
+            position: relative;
+            z-index: 1;
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+        .close-modal {
+            position: absolute;
+            top: 16px; right: 20px;
+            font-size: 1.8rem;
+            font-weight: 300;
+            cursor: pointer;
+            z-index: 10;
+            color: var(--fg-muted);
+            transition: color var(--transition);
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+        .close-modal:hover { color: var(--primary); }
+
+        /* Modal body content */
+        .modal-body-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        .modal-img-container {
+            overflow: hidden;
+        }
+        .modal-img-container img {
+            width: 100%;
+            height: 100%;
+            min-height: 350px;
+            object-fit: cover;
+        }
+        .modal-info {
+            padding: 36px;
+        }
+        .modal-info .category {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--primary);
+            background: rgba(212,69,26,0.08);
+            padding: 4px 12px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+        }
+        .modal-info h3 {
+            font-size: 1.6rem;
+            margin-bottom: 14px;
+        }
+        .modal-info p {
+            font-size: 0.95rem;
+            color: var(--fg-muted);
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+
+        /* Destination deep dive */
+        .dd-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--card);
+            z-index: 5;
+        }
+        .dd-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 24px;
+        }
+        .dd-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+        }
+        .dd-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+        .dd-card p { font-size: 0.9rem; color: var(--fg-muted); margin-bottom: 8px; }
+        .dd-card.map-card { grid-column: 1 / -1; }
+        .hotels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .hotel-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: center;
+        }
+        .hotel-type {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 50px;
+            margin-bottom: 10px;
+        }
+        .hotel-type.budget { background: rgba(43,138,62,0.1); color: var(--secondary); }
+        .hotel-type.standard { background: rgba(232,163,23,0.1); color: var(--accent); }
+        .hotel-type.luxury { background: rgba(212,69,26,0.1); color: var(--primary); }
+        .hotel-item h4 { font-size: 1rem; margin-bottom: 6px; }
+        .guide-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .guide-item:last-child { border-bottom: none; }
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 50px;
+        }
+
+        /* ========== LIGHTBOX ========== */
+        #lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 2500;
+            background: rgba(0,0,0,0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            padding: 40px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #lightbox.active { opacity: 1; pointer-events: auto; }
+        #lightbox-img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: var(--radius-sm);
+            object-fit: contain;
+        }
+        #lightbox-caption {
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .close-lightbox {
+            position: absolute;
+            top: 20px; right: 30px;
+            font-size: 2.5rem;
+            color: #fff;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-lightbox:hover { color: var(--primary); }
+
+        /* ========== BOOKING CARDS ========== */
+        .booking-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+        .booking-card {
+            background: var(--bg-alt);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 28px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .booking-card:hover {
+            border-color: var(--primary);
+            background: rgba(212,69,26,0.05);
+            transform: translateY(-4px);
+        }
+        .booking-card .icon { font-size: 2.2rem; margin-bottom: 8px; }
+        .booking-card h4 { font-size: 0.95rem; }
+
+        /* Schedule list */
+        .schedule-list { display: flex; flex-direction: column; gap: 16px; }
+        .schedule-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+        }
+        .schedule-header h4 {
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .schedule-route {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .time-block .time { display: block; font-size: 1.3rem; font-weight: 700; }
+        .time-block .city { font-size: 0.8rem; color: var(--fg-muted); }
+        .time-block.right { text-align: right; }
+        .route-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            margin: 0 16px;
+        }
+        .route-line .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+        .route-line .line { flex: 1; height: 2px; background: var(--border); }
+        .route-line .icon { font-size: 1.2rem; }
+        .schedule-seats { margin-bottom: 4px; }
+        .seat-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--fg-muted);
+        }
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Passenger form */
+        .premium-form .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .premium-form .form-group.full-width { grid-column: 1 / -1; }
+        .premium-form .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--fg-muted);
+        }
+        .premium-form .form-group input,
+        .premium-form .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--fg);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+        .premium-form .form-group input:focus,
+        .premium-form .form-group select:focus {
+            border-color: var(--primary);
+        }
+        .price-summary-box {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .summary-row.total {
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-top: 8px;
+            font-size: 1.15rem;
+        }
+        .summary-row.total strong { color: var(--secondary); }
+        .premium-submit {
+            margin-top: 10px;
+            padding: 14px;
+            font-size: 1.05rem;
+        }
+
+        /* ========== TOAST ========== */
+        .toast-container {
+            position: fixed;
+            top: 90px; right: 24px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--secondary);
+            border-radius: var(--radius-sm);
+            padding: 16px 24px;
+            box-shadow: var(--shadow-lg);
+            min-width: 300px;
+            max-width: 420px;
+            animation: slideInRight 0.4s ease forwards;
+        }
+        .toast.error { border-left-color: var(--primary); }
+        .toast h4 { font-size: 0.95rem; margin-bottom: 4px; }
+        .toast p { font-size: 0.85rem; color: var(--fg-muted); }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* ========== FADE IN ANIMATION ========== */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .fade-in-up.visible {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .gallery-grid { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 180px; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .hotels-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            #hamburger { display: flex; }
+            .nav-links {
+                position: fixed;
+                top: 0; right: 0;
+                width: 280px; height: 100vh;
+                background: var(--card);
+                flex-direction: column;
+                padding: 80px 32px 32px;
+                gap: 24px;
+                transform: translateX(100%);
+                transition: transform var(--transition);
+                box-shadow: var(--shadow-lg);
+                z-index: 999;
+            }
+            .nav-links.active { transform: translateX(0); }
+            .hero-stats { gap: 24px; flex-wrap: wrap; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 160px; }
+            .gallery-item.large, .gallery-item.wide { grid-column: span 2; }
+            .gallery-item.tall { grid-row: span 2; }
+            .modal-body-content { grid-template-columns: 1fr; }
+            .dd-grid { grid-template-columns: 1fr; }
+            .booking-options { grid-template-columns: repeat(2, 1fr); }
+            .premium-form .form-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+        }
+
+        @media (max-width: 480px) {
+            .gallery-grid { grid-template-columns: 1fr; grid-auto-rows: 200px; }
+            .gallery-item.large, .gallery-item.wide { grid-column: span 1; }
+            .gallery-item.tall { grid-row: span 1; }
+            .booking-options { grid-template-columns: 1fr 1fr; }
+            .schedule-route { flex-direction: column; gap: 8px; }
+            .route-line { margin: 0; transform: rotate(90deg); }
+            .hero-buttons { flex-direction: column; }
+        }
+
+        /* ========== PREFERS REDUCED MOTION ========== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="container navbar-inner">
+            <a href="#home" class="logo">Incredible<span>India</span></a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#destinations">Destinations</a></li>
+                <li><a href="#packages">Packages</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-right">
+                <button id="theme-toggle" aria-label="Toggle theme">🌙</button>
+                <button id="hamburger" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="home">
+        <div class="hero-bg">
+            <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1920&q=80" alt="India Landscape">
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <div class="hero-label">Welcome to the Land of Wonders</div>
+            <h1 class="hero-title" id="typing-text"></h1>
+            <p class="hero-desc">
+                From the snow-capped Himalayas to the tropical shores of Kerala, discover a land of vibrant cultures, timeless monuments, and unforgettable experiences.
+            </p>
+            <div class="hero-buttons">
+                <a href="#destinations" class="btn btn-primary">Explore Destinations</a>
+                <a href="#packages" class="btn btn-outline">View Packages</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <h3>24+</h3>
+                    <p>Destinations</p>
+                </div>
+                <div class="hero-stat">
+                    <h3>16+</h3>
+                    <p>Tour Packages</p>
+                </div>
+                <div class="hero-stat">
+                    <h3>10K+</h3>
+                    <p>Happy Travelers</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Destinations -->
+    <section id="destinations" class="section-pad">
+        <div class="container text-center">
+            <span class="section-label">Discover</span>
+            <h2 class="section-title">Top Destinations</h2>
+            <p class="section-desc">Explore India's most iconic landmarks, serene beaches, majestic mountains, and rich heritage sites.</p>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="historical">Historical</button>
+                <button class="filter-btn" data-filter="beaches">Beaches</button>
+                <button class="filter-btn" data-filter="nature">Nature</button>
+                <button class="filter-btn" data-filter="mountains">Mountains</button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search destinations...">
+                </div>
+            </div>
+
+            <div class="cards-grid" id="destinations-grid"></div>
+        </div>
+    </section>
+
+    <!-- Packages -->
+    <section id="packages" class="section-pad" style="background: var(--bg-alt);">
+        <div class="container text-center">
+            <span class="section-label">Curated</span>
+            <h2 class="section-title">Tour Packages</h2>
+            <p class="section-desc">Handpicked itineraries for every kind of traveler — from heritage walks to Himalayan adventures.</p>
+            <div class="cards-grid" id="packages-grid"></div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" class="section-pad">
+        <div class="container text-center">
+            <span class="section-label">Captured</span>
+            <h2 class="section-title">Photo Gallery</h2>
+            <p class="section-desc">A visual journey through the colors, landscapes, and architecture of India.</p>
+            <div class="gallery-grid" id="gallery-grid"></div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section-pad">
+        <div class="container">
+            <div class="text-center" style="margin-bottom: 50px;">
+                <span class="section-label">Get in Touch</span>
+                <h2 class="section-title">Contact Us</h2>
+                <p class="section-desc">Have questions or ready to book? Reach out and we'll help plan your dream trip.</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info-card">
+                    <h3>Travel With Us</h3>
+                    <div class="contact-detail">
+                        <div class="icon-circle"><i class="fas fa-map-marker-alt"></i></div>
+                        <div>
+                            <h4>Office Address</h4>
+                            <p>42 Janpath Road, Connaught Place, New Delhi 110001</p>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="icon-circle"><i class="fas fa-phone-alt"></i></div>
+                        <div>
+                            <h4>Phone Number</h4>
+                            <p>+91 11 2345 6789</p>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="icon-circle"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <h4>Email Address</h4>
+                            <p>hello@incredibleindia.travel</p>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="icon-circle"><i class="fas fa-clock"></i></div>
+                        <div>
+                            <h4>Working Hours</h4>
+                            <p>Mon - Sat: 9:00 AM - 7:00 PM IST</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form-card">
+                    <h3 style="margin-bottom: 24px;">Send a Message</h3>
+                    <form id="contact-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="c-name">Your Name</label>
+                                <input type="text" id="c-name" required placeholder="Full name">
+                            </div>
+                            <div class="form-group">
+                                <label for="c-email">Email</label>
+                                <input type="email" id="c-email" required placeholder="you@example.com">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="c-subject">Subject</label>
+                            <input type="text" id="c-subject" required placeholder="What's this about?">
+                        </div>
+                        <div class="form-group">
+                            <label for="c-message">Message</label>
+                            <textarea id="c-message" required placeholder="Tell us about your travel plans..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" style="padding: 14px; font-size: 1.05rem;">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">Incredible<span>India</span></div>
+                    <p>Discover the magic of India — a land of ancient traditions, breathtaking landscapes, and warm hospitality that stays with you forever.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <a href="#home">Home</a>
+                    <a href="#destinations">Destinations</a>
+                    <a href="#packages">Packages</a>
+                    <a href="#gallery">Gallery</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Popular</h4>
+                    <a href="#">Golden Triangle</a>
+                    <a href="#">Kerala Backwaters</a>
+                    <a href="#">Goa Beaches</a>
+                    <a href="#">Leh Ladakh</a>
+                    <a href="#">Varanasi</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <a href="#">FAQs</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Cancellation</a>
+                    <a href="#">Travel Insurance</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; <span id="year"></span> IncredibleIndia. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="back-to-top" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+    <!-- Destination Modal -->
+    <div id="destination-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="lightbox">
+        <button class="close-lightbox">&times;</button>
+        <img id="lightbox-img" src="" alt="">
+        <p id="lightbox-caption"></p>
+    </div>
+
+    <script>
+    // --- LOCAL JSON DATA ---
+    const destinationsData = [
+        { id: 1, title: "Taj Mahal, Agra", category: "historical", description: "An immense mausoleum of white marble, built in Agra between 1631 and 1648 by order of the Mughal emperor Shah Jahan.", image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80", longDesc: "The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in the Indian city of Agra. It is considered one of the most beautiful buildings in the world and is a symbol of eternal love." },
+        { id: 2, title: "Goa Beaches", category: "beaches", description: "Known for its striking landscape, famous beaches in India, astounding monuments and churches, and bustling Goa nightlife.", image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80", longDesc: "Goa is a state in western India with coastlines stretching along the Arabian Sea. Its long history as a Portuguese colony prior to 1961 is evident in its preserved 17th-century churches and the area's tropical spice plantations." },
+        { id: 3, title: "Kerala Backwaters", category: "nature", description: "A chain of brackish lagoons and lakes lying parallel to the Arabian Sea coast of Kerala state in southern India.", image: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80", longDesc: "The Kerala backwaters are a network of brackish lagoons, lakes, canals, and estuaries. Houseboat cruises here are a major tourist attraction, offering a serene and peaceful experience through lush green landscapes." },
+        { id: 4, title: "Hawa Mahal, Jaipur", category: "historical", description: "The Palace of Winds, a palace in Jaipur, India. Made with the red and pink sandstone, the palace sits on the edge of the City Palace.", image: "https://upload.wikimedia.org/wikipedia/commons/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg", longDesc: "Hawa Mahal is a palace in Jaipur, India. Built from red and pink sandstone, its unique five-story exterior is akin to the honeycomb of a beehive with its 953 small windows called Jharokhas decorated with intricate latticework." },
+        { id: 5, title: "Manali Mountains", category: "mountains", description: "A high-altitude Himalayan resort town in India's northern Himachal Pradesh state. It has a reputation as a backpacking center.", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", longDesc: "Manali is a resort town nestled in the mountains of the Indian state of Himachal Pradesh near the northern end of the Kullu Valley. It is a popular tourist destination and serves as the gateway to Lahaul and Spiti district as well as Leh." },
+        { id: 6, title: "India Gate, Delhi", category: "historical", description: "A war memorial located astride the Rajpath, on the eastern edge of the ceremonial axis of New Delhi, formerly called Kingsway.", image: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80", longDesc: "The India Gate is a war memorial located in New Delhi, India. It stands as a memorial to 70,000 soldiers of the British Indian Army who died in between 1914 and 1921 in the First World War." },
+        { id: 7, title: "Varanasi, Uttar Pradesh", category: "historical", description: "One of the world's oldest continually inhabited cities, located on the banks of the river Ganges.", image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80", longDesc: "Varanasi is the spiritual capital of India. It is a city of temples, ghats, and spiritual energy. Taking a boat ride on the Ganges during sunrise or experiencing the evening Ganga Aarti is deeply moving." },
+        { id: 8, title: "Hampi, Karnataka", category: "historical", description: "An ancient village in the south Indian state of Karnataka, famous for its ruins of the Vijayanagara Empire.", image: "https://images.unsplash.com/photo-1600100397608-e3a09e1e3e78?auto=format&fit=crop&w=800&q=80", longDesc: "Hampi is a UNESCO World Heritage Site. The ruins, dotted around an unearthly landscape of giant boulders, tell the story of a once-wealthy and prosperous empire, offering incredible architecture and scenic views." },
+        { id: 9, title: "Andaman Islands", category: "beaches", description: "An archipelago in the Bay of Bengal known for its palm-lined, white-sand beaches, mangroves and tropical rainforests.", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80", longDesc: "The Andaman Islands offer some of the best beaches in Asia, such as Radhanagar Beach. It is a paradise for scuba diving and snorkeling with its vibrant coral reefs and marine life." },
+        { id: 10, title: "Rishikesh, Uttarakhand", category: "nature", description: "A city in India's northern state of Uttarakhand, in the Himalayan foothills beside the Ganges River.", image: "https://images.unsplash.com/photo-1482938289607-e9573fc25ebb?auto=format&fit=crop&w=800&q=80", longDesc: "Rishikesh is known as the 'Yoga Capital of the World'. Besides its spiritual significance, it is also famous for adventure sports like white-water rafting and bungee jumping." },
+        { id: 11, title: "Darjeeling, West Bengal", category: "mountains", description: "A town in India's West Bengal state, in the Himalayan foothills, famed for its tea and the 'Toy Train'.", image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80", longDesc: "Darjeeling offers breathtaking views of Mount Kanchenjunga. The Darjeeling Himalayan Railway, a UNESCO World Heritage Site, and the sprawling tea estates make it a charming hill station." },
+        { id: 12, title: "Udaipur, Rajasthan", category: "historical", description: "Known as the City of Lakes, set around a series of artificial lakes and known for its lavish royal residences.", image: "https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?auto=format&fit=crop&w=800&q=80", longDesc: "Udaipur is often referred to as the Venice of the East. The City Palace, overlooking Lake Pichola, is a monumental complex of 11 palaces, courtyards and gardens, famed for its intricate peacock mosaics." },
+        { id: 13, title: "Munnar, Kerala", category: "nature", description: "A town in the Western Ghats mountain range in India's Kerala state, surrounded by rolling hills dotted with tea plantations.", image: "https://images.unsplash.com/photo-1593693411515-c20261bcad6e?auto=format&fit=crop&w=800&q=80", longDesc: "Munnar is synonymous with endless stretches of tea plantations, pristine valleys, and diverse flora and fauna. The Eravikulam National Park and the Mattupetty Dam are must-visit attractions." },
+        { id: 14, title: "Leh Ladakh", category: "mountains", description: "A region in northern India known for its stunning dramatic landscapes, crystal clear lakes, and Buddhist monasteries.", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", longDesc: "Ladakh is a high-altitude desert featuring awe-inspiring landscapes, from the blue waters of Pangong Tso to the dramatic Nubra Valley. It is deeply influenced by Tibetan culture and is home to numerous ancient monasteries." },
+        { id: 15, title: "Jaisalmer, Rajasthan", category: "historical", description: "The 'Golden City' located in the heart of the Thar Desert, distinguished by its yellow sandstone architecture.", image: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=800&q=80", longDesc: "Jaisalmer is defined by the magnificent Jaisalmer Fort that dominates the skyline. It offers unique experiences like camel safaris in the sweeping sand dunes of Sam." },
+        { id: 16, title: "Ranthambore, Rajasthan", category: "nature", description: "One of the largest and most renowned national parks in Northern India, famous for its Bengal tigers.", image: "https://images.unsplash.com/photo-1456926631375-92c8ce872def?auto=format&fit=crop&w=800&q=80", longDesc: "Ranthambore National Park is a prime wildlife destination. It provides an excellent opportunity to spot tigers in their natural jungle habitat, amidst the ruins of historic Ranthambore Fort." },
+        { id: 17, title: "Ooty, Tamil Nadu", category: "mountains", description: "A resort town in the Western Ghats mountains, in southern India's Tamil Nadu state.", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", longDesc: "Ooty, the Queen of Hill Stations, is known for its pleasant climate, tea gardens, and the Nilgiri Mountain Railway. The Ooty Lake and Botanical Gardens are major tourist spots." },
+        { id: 18, title: "Gokarna, Karnataka", category: "beaches", description: "A small temple town on the western coast of India, known for its pristine beaches and laid-back vibe.", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80", longDesc: "Gokarna is a more relaxed alternative to Goa. It blends a spiritual atmosphere with stunning beaches like Om Beach, Kudle Beach, and Half Moon Beach, perfect for a peaceful getaway." },
+        { id: 19, title: "Mysore, Karnataka", category: "historical", description: "A city in India's southwestern Karnataka state, known for its heritage structures and palaces.", image: "https://images.unsplash.com/photo-1600100397608-e3a09e1e3e78?auto=format&fit=crop&w=800&q=80", longDesc: "Mysore is renowned for the incredibly opulent Mysore Palace, the seat of the former ruling Wodeyar dynasty. The city is also famous for its vibrant Dasara festival and silk." },
+        { id: 20, title: "Varkala, Kerala", category: "beaches", description: "A coastal town in the southern part of Kerala known for the unique 15m high 'Northern Cliff' adjacent to the Arabian Sea.", image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80", longDesc: "Varkala is famous for its dramatic red cliffs overlooking the Arabian Sea. It's a popular spot for surfing, sunbathing, and experiencing Ayurvedic treatments." },
+        { id: 21, title: "Spiti Valley, Himachal", category: "mountains", description: "A cold desert mountain valley located high in the Himalayas in the north-eastern part of the Indian state of Himachal Pradesh.", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", longDesc: "Spiti Valley is an adventure lover's paradise. It features rugged terrain, remote Buddhist monasteries like Key Monastery, and spectacular high-altitude lakes." },
+        { id: 22, title: "Khajuraho, Madhya Pradesh", category: "historical", description: "Famous for its groups of Hindu and Jain temples built between 950 and 1050 AD, known for their intricately carved erotic sculptures.", image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80", longDesc: "The Khajuraho Group of Monuments is a UNESCO World Heritage site. The stunningly preserved temples are a masterpiece of Indian architecture and art, reflecting the liberal views of the Chandela dynasty." },
+        { id: 23, title: "Sundarbans, West Bengal", category: "nature", description: "A vast mangrove forest area in the delta formed by the confluence of the Ganges, Brahmaputra and Meghna Rivers.", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80", longDesc: "The Sundarbans is a UNESCO World Heritage site and a biosphere reserve. It is home to the Royal Bengal Tiger, estuarine crocodiles, and a rich diversity of birdlife, best explored by boat." },
+        { id: 24, title: "Puri, Odisha", category: "beaches", description: "A coastal city in eastern India, famous for the Jagannath Temple and its long, sandy beach.", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80", longDesc: "Puri is a major pilgrimage center for Hindus, part of the Char Dham pilgrimage. Alongside its spiritual significance, the Golden Beach offers a vibrant spot for relaxation and watching the sunrise." }
+    ];
+
+    const packagesData = [
+        { id: 1, title: "Golden Triangle Tour", duration: "5 Days / 4 Nights", price: "₹25,000", image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80", desc: "Explore Delhi, Agra, and Jaipur in this classic tour covering the most famous historical sites." },
+        { id: 2, title: "Kerala Nature Escape", duration: "7 Days / 6 Nights", price: "₹35,000", image: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80", desc: "Experience the tranquility of Munnar tea gardens and Alleppey houseboats." },
+        { id: 3, title: "Goa Beach Holiday", duration: "4 Days / 3 Nights", price: "₹18,000", image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80", desc: "Relax on the sandy beaches, enjoy water sports, and experience the vibrant nightlife of Goa." },
+        { id: 4, title: "Leh Ladakh Adventure", duration: "8 Days / 7 Nights", price: "₹45,000", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", desc: "A thrilling journey through the high passes, Pangong lake, and ancient monasteries." },
+        { id: 5, title: "Mystical Varanasi", duration: "3 Days / 2 Nights", price: "₹12,000", image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80", desc: "Witness the spiritual Ganga Aarti and explore the ancient alleys of the holy city." },
+        { id: 6, title: "Andaman Island Retreat", duration: "6 Days / 5 Nights", price: "₹40,000", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80", desc: "Scuba dive in crystal clear waters and relax on the pristine white sands of Radhanagar." },
+        { id: 7, title: "Royal Rajasthan", duration: "10 Days / 9 Nights", price: "₹55,000", image: "https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?auto=format&fit=crop&w=800&q=80", desc: "Experience the grandeur of Udaipur, Jodhpur, Jaisalmer, and Jaipur's palaces." },
+        { id: 8, title: "Himalayan Gateway (Manali)", duration: "5 Days / 4 Nights", price: "₹22,000", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", desc: "Snow-capped peaks, adventure sports, and scenic drives through the Rohtang Pass." },
+        { id: 9, title: "Spiritual Rishikesh", duration: "4 Days / 3 Nights", price: "₹15,000", image: "https://images.unsplash.com/photo-1482938289607-e9573fc25ebb?auto=format&fit=crop&w=800&q=80", desc: "Yoga, meditation, and thrilling white-water rafting on the Ganges river." },
+        { id: 10, title: "Darjeeling Tea Trails", duration: "5 Days / 4 Nights", price: "₹24,000", image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80", desc: "Ride the Toy Train and sip world-famous tea while gazing at Mount Kanchenjunga." },
+        { id: 11, title: "Hampi Heritage Walk", duration: "3 Days / 2 Nights", price: "₹14,000", image: "https://images.unsplash.com/photo-1600100397608-e3a09e1e3e78?auto=format&fit=crop&w=800&q=80", desc: "Step back in time exploring the breathtaking ruins of the Vijayanagara Empire." },
+        { id: 12, title: "Sundarbans Wildlife", duration: "4 Days / 3 Nights", price: "₹28,000", image: "https://images.unsplash.com/photo-1456926631375-92c8ce872def?auto=format&fit=crop&w=800&q=80", desc: "Cruise through dense mangroves in search of the elusive Royal Bengal Tiger." },
+        { id: 13, title: "Ooty & Coonoor Hills", duration: "4 Days / 3 Nights", price: "₹20,000", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", desc: "Enjoy the cool breeze, botanical gardens, and the famous Nilgiri Mountain Railway." },
+        { id: 14, title: "Majestic Mysore", duration: "3 Days / 2 Nights", price: "₹16,000", image: "https://images.unsplash.com/photo-1600100397608-e3a09e1e3e78?auto=format&fit=crop&w=800&q=80", desc: "Witness the illuminated Mysore Palace and buy world-renowned silk and sandalwood." },
+        { id: 15, title: "Golden Temple, Amritsar", duration: "2 Days / 1 Night", price: "₹8,000", image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80", desc: "Experience profound peace at the Golden Temple and the patriotic fervor at Wagah Border." },
+        { id: 16, title: "Spiti Valley Expedition", duration: "9 Days / 8 Nights", price: "₹50,000", image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", desc: "Drive through the rugged, barren landscapes of this high-altitude cold desert." }
+    ];
+
+    const galleryData = [
+        { src: "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80", alt: "Taj Mahal, Agra", class: "large" },
+        { src: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80", alt: "Varanasi Ghats at Sunset", class: "tall" },
+        { src: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", alt: "Pangong Lake, Ladakh", class: "wide" },
+        { src: "https://upload.wikimedia.org/wikipedia/commons/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg", alt: "Hawa Mahal, Jaipur", class: "" },
+        { src: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", alt: "Snowy Peaks of Manali", class: "tall" },
+        { src: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80", alt: "Golden Temple, Amritsar", class: "wide" },
+        { src: "https://images.unsplash.com/photo-1593693411515-c20261bcad6e?auto=format&fit=crop&w=800&q=80", alt: "Tea Gardens, Munnar", class: "" },
+        { src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80", alt: "Radhanagar Beach, Andaman", class: "large" },
+        { src: "https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?auto=format&fit=crop&w=800&q=80", alt: "City Palace, Udaipur", class: "wide" },
+        { src: "https://images.unsplash.com/photo-1482938289607-e9573fc25ebb?auto=format&fit=crop&w=800&q=80", alt: "Ganges River, Rishikesh", class: "" },
+        { src: "https://images.unsplash.com/photo-1600100397608-e3a09e1e3e78?auto=format&fit=crop&w=800&q=80", alt: "Ancient Ruins of Hampi", class: "tall" },
+        { src: "https://images.unsplash.com/photo-1456926631375-92c8ce872def?auto=format&fit=crop&w=800&q=80", alt: "Bengal Tiger, Ranthambore", class: "wide" },
+        { src: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80", alt: "Toy Train, Darjeeling", class: "tall" },
+        { src: "https://images.unsplash.com/photo-1600100397608-e3a09e1e3e78?auto=format&fit=crop&w=800&q=80", alt: "Mysore Palace Illuminated", class: "" },
+        { src: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", alt: "Nilgiri Hills, Ooty", class: "wide" },
+        { src: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80", alt: "Key Monastery, Spiti Valley", class: "large" },
+        { src: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80", alt: "Sunset in Goa", class: "" },
+        { src: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80", alt: "Meenakshi Temple, Madurai", class: "tall" }
+    ];
+
+    // --- DOM ELEMENTS ---
+    const navbar = document.getElementById('navbar');
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.querySelector('.nav-links');
+    const themeToggle = document.getElementById('theme-toggle');
+    const typingText = document.getElementById('typing-text');
+    const destinationsGrid = document.getElementById('destinations-grid');
+    const packagesGrid = document.getElementById('packages-grid');
+    const galleryGrid = document.getElementById('gallery-grid');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const searchInput = document.getElementById('search-input');
+    const backToTopBtn = document.getElementById('back-to-top');
+    const contactForm = document.getElementById('contact-form');
+    const currentYear = document.getElementById('year');
+
+    const destModal = document.getElementById('destination-modal');
+    const modalBody = document.getElementById('modal-body');
+    const closeDestModal = document.querySelector('#destination-modal .close-modal');
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const closeLightbox = document.querySelector('.close-lightbox');
+
+    // --- TOAST SYSTEM ---
+    function showToast(title, message, isError) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (isError ? ' error' : '');
+        toast.innerHTML = '<h4>' + title + '</h4><p>' + message + '</p>';
+        container.appendChild(toast);
+        setTimeout(function() {
+            toast.style.animation = 'fadeOut 0.4s ease forwards';
+            setTimeout(function() { toast.remove(); }, 400);
+        }, 4000);
+    }
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', function() {
+        if(currentYear) currentYear.textContent = new Date().getFullYear();
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            if(themeToggle) themeToggle.textContent = '☀️';
+        }
+
+        if(destinationsGrid) renderDestinations(destinationsData);
+        if(packagesGrid) renderPackages();
+        if(galleryGrid) renderGallery();
+        if(typingText) initTypingEffect();
+        initScrollAnimations();
+    });
+
+    // --- NAVBAR & SCROLLING ---
+    window.addEventListener('scroll', function() {
+        if(navbar) {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                var isHome = document.getElementById('home');
+                if(isHome) navbar.classList.remove('scrolled');
+            }
+        }
+        if(backToTopBtn) {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        }
+    });
+
+    if(hamburger && navLinks) {
+        hamburger.addEventListener('click', function() {
+            navLinks.classList.toggle('active');
+        });
+    }
+
+    // Close mobile nav on link click
+    document.querySelectorAll('.nav-links a').forEach(function(link) {
+        link.addEventListener('click', function() {
+            if(navLinks) navLinks.classList.remove('active');
+        });
+    });
+
+    if(backToTopBtn) {
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    // --- THEME TOGGLE ---
+    if(themeToggle) {
+        themeToggle.addEventListener('click', function() {
+            if (document.body.getAttribute('data-theme') === 'dark') {
+                document.body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeToggle.textContent = '🌙';
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeToggle.textContent = '☀️';
+            }
+        });
+    }
+
+    // --- TYPING EFFECT ---
+    var phrases = ["Explore Incredible India", "Discover Beautiful Landscapes", "Experience Rich Heritage"];
+    var phraseIndex = 0;
+    var charIndex = 0;
+    var isDeleting = false;
+
+    function initTypingEffect() {
+        if(!typingText) return;
+        var currentPhrase = phrases[phraseIndex];
+
+        if (isDeleting) {
+            typingText.innerHTML = currentPhrase.substring(0, charIndex - 1) + '<span class="cursor"></span>';
+            charIndex--;
+        } else {
+            typingText.innerHTML = currentPhrase.substring(0, charIndex + 1) + '<span class="cursor"></span>';
+            charIndex++;
+        }
+
+        var typeSpeed = isDeleting ? 50 : 100;
+
+        if (!isDeleting && charIndex === currentPhrase.length) {
+            typeSpeed = 2000;
+            isDeleting = true;
+        } else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+            typeSpeed = 500;
+        }
+
+        setTimeout(initTypingEffect, typeSpeed);
+    }
+
+    // --- RENDER FUNCTIONS ---
+    function renderDestinations(data) {
+        if(!destinationsGrid) return;
+        destinationsGrid.innerHTML = '';
+        if(data.length === 0) {
+            destinationsGrid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:var(--fg-muted);">No destinations found matching your criteria.</p>';
+            return;
+        }
+
+        data.forEach(function(dest, index) {
+            var card = document.createElement('div');
+            card.className = 'card fade-in-up';
+            card.style.animationDelay = (index * 0.08) + 's';
+            card.innerHTML =
+                '<div class="card-img-wrap">' +
+                    '<img src="' + dest.image + '" alt="' + dest.title + '" class="card-img" onerror="this.src=\'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80\'">' +
+                '</div>' +
+                '<div class="card-content">' +
+                    '<span class="card-category">' + dest.category + '</span>' +
+                    '<h3 class="card-title">' + dest.title + '</h3>' +
+                    '<p class="card-desc">' + dest.description + '</p>' +
+                    '<button class="btn btn-primary w-100" onclick="openDestModal(' + dest.id + ')">View More</button>' +
+                '</div>';
+            destinationsGrid.appendChild(card);
+        });
+        initScrollAnimations();
+    }
+
+    function renderPackages() {
+        if(!packagesGrid) return;
+        packagesGrid.innerHTML = '';
+        packagesData.forEach(function(pkg, index) {
+            var card = document.createElement('div');
+            card.className = 'card fade-in-up';
+            card.style.animationDelay = (index * 0.08) + 's';
+            card.innerHTML =
+                '<div class="card-img-wrap">' +
+                    '<img src="' + pkg.image + '" alt="' + pkg.title + '" class="card-img" onerror="this.src=\'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80\'">' +
+                '</div>' +
+                '<div class="card-content">' +
+                    '<h3 class="card-title">' + pkg.title + '</h3>' +
+                    '<p class="card-desc">' + pkg.desc + '</p>' +
+                    '<div class="card-footer">' +
+                        '<span class="duration"><i class="far fa-clock" style="margin-right:4px;"></i> ' + pkg.duration + '</span>' +
+                        '<span class="price">' + pkg.price + '</span>' +
+                    '</div>' +
+                    '<button class="btn btn-primary w-100" style="margin-top:15px;" onclick="bookPackage(\'' + pkg.title.replace(/'/g, "\\'") + '\')">Book Now</button>' +
+                '</div>';
+            packagesGrid.appendChild(card);
+        });
+    }
+
+    function renderGallery() {
+        if(!galleryGrid) return;
+        galleryGrid.innerHTML = '';
+        galleryData.forEach(function(item) {
+            var div = document.createElement('div');
+            div.className = 'gallery-item ' + item.class + ' fade-in-up';
+            div.innerHTML =
+                '<img src="' + item.src + '" alt="' + item.alt + '" onerror="this.src=\'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80\'">' +
+                '<div class="gallery-overlay"><h3>' + item.alt + '</h3></div>';
+            div.addEventListener('click', function() { openLightbox(item.src, item.alt); });
+            galleryGrid.appendChild(div);
+        });
+    }
+
+    // --- FILTER & SEARCH ---
+    if(filterBtns.length > 0 && searchInput) {
+        filterBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                var filter = btn.getAttribute('data-filter');
+                filterDestinations(filter, searchInput.value);
+            });
+        });
+
+        searchInput.addEventListener('input', function(e) {
+            var activeFilter = document.querySelector('.filter-btn.active');
+            var filterVal = activeFilter ? activeFilter.getAttribute('data-filter') : 'all';
+            filterDestinations(filterVal, e.target.value);
+        });
+    }
+
+    function filterDestinations(category, searchTerm) {
+        var filtered = destinationsData;
+        if (category !== 'all') {
+            filtered = filtered.filter(function(dest) { return dest.category === category; });
+        }
+        if (searchTerm) {
+            var term = searchTerm.toLowerCase();
+            filtered = filtered.filter(function(dest) {
+                return dest.title.toLowerCase().includes(term) || dest.description.toLowerCase().includes(term);
+            });
+        }
+        renderDestinations(filtered);
+    }
+
+    // --- MODALS & LIGHTBOX ---
+    window.openDestModal = function(id) {
+        if(!destModal || !modalBody) return;
+        var dest = destinationsData.find(function(d) { return d.id === id; });
+        if (!dest) return;
+
+        modalBody.innerHTML =
+            '<div class="modal-body-content">' +
+                '<div class="modal-img-container">' +
+                    '<img src="' + dest.image + '" alt="' + dest.title + '" onerror="this.src=\'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80\'">' +
+                '</div>' +
+                '<div class="modal-info">' +
+                    '<span class="category">' + dest.category.toUpperCase() + '</span>' +
+                    '<h3>' + dest.title + '</h3>' +
+                    '<p>' + dest.longDesc + '</p>' +
+                    '<p><strong>Highlights:</strong> Guided tours, cultural experiences, local cuisine.</p>' +
+                    '<button class="btn btn-primary" onclick="openDestinationDetails(' + dest.id + ')" style="margin-top:10px;">Explore Details</button>' +
+                '</div>' +
+            '</div>';
+
+        destModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.openDestinationDetails = function(id) {
+        var dest = destinationsData.find(function(d) { return d.id === id; });
+        if (!dest) return;
+
+        var details = generateDestinationDetailsData(dest.title);
+        var encodedTitle = encodeURIComponent(dest.title + ', India');
+
+        modalBody.innerHTML =
+            '<div class="destination-deep-dive">' +
+                '<div class="dd-header">' +
+                    '<button class="btn btn-outline" onclick="openDestModal(' + id + ')" style="padding:6px 16px; font-size:0.85rem;">&larr; Back</button>' +
+                    '<h2 style="margin:0; font-size:1.6rem; flex:1; text-align:center;">' + dest.title + '</h2>' +
+                    '<button class="btn btn-primary" style="padding:6px 16px; font-size:0.85rem;" onclick="bookPackage(\'' + dest.title.replace(/'/g, "\\'") + ' Tour\')">Book Tour</button>' +
+                '</div>' +
+                '<div class="dd-grid">' +
+                    '<div class="dd-card">' +
+                        '<h3>Culture & Festivals</h3>' +
+                        '<p><strong>Festivals:</strong> ' + details.fests + '</p>' +
+                        '<p><strong>Culture:</strong> ' + details.culture + '</p>' +
+                    '</div>' +
+                    '<div class="dd-card">' +
+                        '<h3>Famous Food</h3>' +
+                        '<p style="margin-bottom:10px;">' + details.food + '</p>' +
+                        '<div>' + details.foodItems.map(function(item) { return '<span class="badge" style="margin:2px 4px 2px 0;">' + item + '</span>'; }).join('') + '</div>' +
+                    '</div>' +
+                    '<div class="dd-card map-card">' +
+                        '<h3>Location Map</h3>' +
+                        '<iframe src="https://maps.google.com/maps?q=' + encodedTitle + '&t=&z=13&ie=UTF8&iwloc=&output=embed" width="100%" height="200" style="border:0; border-radius:8px;" allowfullscreen="" loading="lazy"></iframe>' +
+                    '</div>' +
+                    '<div class="dd-card">' +
+                        '<h3>Tour Guides</h3>' +
+                        '<div class="guides-list">' +
+                            details.guides.map(function(g) {
+                                return '<div class="guide-item">' +
+                                    '<div class="guide-info">' +
+                                        '<strong style="display:block;">' + g.name + '</strong>' +
+                                        '<span style="color:var(--fg-muted); font-size:0.85rem;">&#9733; ' + g.rating + ' (' + g.reviews + ' reviews)</span>' +
+                                        '<small style="display:block; color:var(--primary);">' + g.languages + '</small>' +
+                                    '</div>' +
+                                    '<button class="btn btn-outline" style="padding:5px 12px; font-size:0.8rem;" onclick="showToast(\'Guide Contact\',\'Connecting you with ' + g.name + '...\',false)">Contact</button>' +
+                                '</div>';
+                            }).join('') +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="dd-card" style="grid-column:1/-1;">' +
+                        '<h3>Hotels by Budget</h3>' +
+                        '<div class="hotels-grid">' +
+                            '<div class="hotel-item">' +
+                                '<div class="hotel-type budget">Budget</div>' +
+                                '<h4>' + details.hotels.budget.name + '</h4>' +
+                                '<p style="font-weight:bold; color:var(--secondary); margin:6px 0;">' + details.hotels.budget.price + '</p>' +
+                                '<small style="color:var(--fg-muted);">Basic amenities, clean, central</small>' +
+                                '<button class="btn btn-primary" style="margin-top:12px; width:100%; padding:8px; font-size:0.9rem;" onclick="bookHotel(\'' + details.hotels.budget.name.replace(/'/g, "\\'") + '\', \'' + details.hotels.budget.price + '\')">Book Now</button>' +
+                            '</div>' +
+                            '<div class="hotel-item">' +
+                                '<div class="hotel-type standard">Standard</div>' +
+                                '<h4>' + details.hotels.standard.name + '</h4>' +
+                                '<p style="font-weight:bold; color:var(--secondary); margin:6px 0;">' + details.hotels.standard.price + '</p>' +
+                                '<small style="color:var(--fg-muted);">Pool, breakfast included, AC</small>' +
+                                '<button class="btn btn-primary" style="margin-top:12px; width:100%; padding:8px; font-size:0.9rem;" onclick="bookHotel(\'' + details.hotels.standard.name.replace(/'/g, "\\'") + '\', \'' + details.hotels.standard.price + '\')">Book Now</button>' +
+                            '</div>' +
+                            '<div class="hotel-item">' +
+                                '<div class="hotel-type luxury">Luxury</div>' +
+                                '<h4>' + details.hotels.luxury.name + '</h4>' +
+                                '<p style="font-weight:bold; color:var(--secondary); margin:6px 0;">' + details.hotels.luxury.price + '</p>' +
+                                '<small style="color:var(--fg-muted);">5-star service, spa, premium views</small>' +
+                                '<button class="btn btn-primary" style="margin-top:12px; width:100%; padding:8px; font-size:0.9rem;" onclick="bookHotel(\'' + details.hotels.luxury.name.replace(/'/g, "\\'") + '\', \'' + details.hotels.luxury.price + '\')">Book Now</button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+    };
+
+    function generateDestinationDetailsData(title) {
+        var isNorth = title.includes('Delhi') || title.includes('Agra') || title.includes('Jaipur') || title.includes('Manali') || title.includes('Ladakh') || title.includes('Rishikesh') || title.includes('Spiti');
+        var isSouth = title.includes('Kerala') || title.includes('Karnataka') || title.includes('Tamil Nadu') || title.includes('Gokarna') || title.includes('Mysore') || title.includes('Hampi');
+        var isBeach = title.includes('Goa') || title.includes('Andaman') || title.includes('Puri') || title.includes('Varkala');
+
+        var food = "Experience a blend of aromatic spices and traditional recipes.";
+        var foodItems = ["Local Thali", "Street Chaat", "Masala Chai"];
+        var fests = "Celebrates major Indian festivals with local flavors.";
+        var culture = "A rich tapestry of history, art, and welcoming locals.";
+
+        if (isNorth) {
+            food = "Rich, hearty meals cooked in tandoors with generous amounts of butter and cream.";
+            foodItems = ["Butter Chicken", "Chole Bhature", "Paneer Tikka"];
+            fests = "Diwali, Holi, and local harvest festivals.";
+            culture = "Deeply rooted in Mughal and Rajput history with magnificent architecture.";
+        } else if (isSouth) {
+            food = "Coconut-infused dishes, tangy tamarind flavors, and an array of seafood.";
+            foodItems = ["Dosa", "Idli", "Meen Curry"];
+            fests = "Onam, Pongal, and temple festivals.";
+            culture = "Known for classical dance forms, ancient temples, and Dravidian architecture.";
+        } else if (isBeach) {
+            food = "Fresh catches of the day, coastal spices, and refreshing tropical drinks.";
+            foodItems = ["Prawn Curry", "Grilled Fish", "Coconut Water"];
+            fests = "Beach carnivals, music festivals, and New Year bashes.";
+            culture = "A laid-back, vibrant, and cosmopolitan coastal lifestyle.";
+        }
+
+        var hash = title.length;
+        var cityPart = title.split(',')[0];
+
+        return {
+            food: food,
+            foodItems: foodItems,
+            fests: fests,
+            culture: culture,
+            hotels: {
+                budget: { name: "Backpacker's Nest " + cityPart, price: "₹800 - ₹1,500/night" },
+                standard: { name: "City Comfort Inn", price: "₹2,500 - ₹4,000/night" },
+                luxury: { name: "The Grand " + cityPart + " Palace", price: "₹10,000+/night" }
+            },
+            guides: [
+                { name: "Rahul Sharma", rating: "4.9", reviews: 120 + hash, languages: "English, Hindi" },
+                { name: "Anita Desai", rating: "4.8", reviews: 85 + hash, languages: "English, Regional" }
+            ]
+        };
+    }
+
+    if(closeDestModal) {
+        closeDestModal.addEventListener('click', function() {
+            destModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+    }
+
+    function openLightbox(src, alt) {
+        if(!lightbox || !lightboxImg || !lightboxCaption) return;
+        lightboxImg.src = src;
+        lightboxCaption.textContent = alt;
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    if(closeLightbox) {
+        closeLightbox.addEventListener('click', function() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+    }
+
+    window.addEventListener('click', function(e) {
+        if (destModal && e.target === destModal) {
+            destModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        if (lightbox && e.target === lightbox) {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        var bookingModal = document.getElementById('booking-modal');
+        if (bookingModal && e.target === bookingModal) {
+            bookingModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            setTimeout(resetBookingModal, 300);
+        }
+        var hotelBookingModal = document.getElementById('hotel-booking-modal');
+        if (hotelBookingModal && e.target === hotelBookingModal) {
+            hotelBookingModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    });
+
+    // --- ESC key to close modals ---
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            if(destModal) { destModal.classList.remove('active'); }
+            if(lightbox) { lightbox.classList.remove('active'); }
+            var bm = document.getElementById('booking-modal');
+            if(bm) { bm.classList.remove('active'); setTimeout(resetBookingModal, 300); }
+            var hm = document.getElementById('hotel-booking-modal');
+            if(hm) { hm.classList.remove('active'); }
+            document.body.style.overflow = 'auto';
+        }
+    });
+
+    // --- DYNAMIC BOOKING MODAL ---
+    function createBookingModal() {
+        if (document.getElementById('booking-modal')) return;
+        var modalHTML =
+            '<div id="booking-modal" class="modal">' +
+                '<div class="modal-content" style="max-width:700px; width:90%;">' +
+                    '<span class="close-modal close-booking">&times;</span>' +
+                    '<div class="modal-info" style="text-align:center; width:100%; padding:30px;">' +
+                        '<div id="booking-header">' +
+                            '<button id="back-to-modes" class="btn btn-outline" style="display:none; margin-bottom:15px; padding:8px 15px; font-size:0.9rem;">&larr; Back</button>' +
+                            '<h3 id="booking-title" style="margin-bottom:10px; font-size:1.8rem;">Book Tickets</h3>' +
+                            '<p id="booking-subtitle" style="margin-bottom:30px; color:var(--fg-muted);">Choose your preferred mode of travel.</p>' +
+                        '</div>' +
+                        '<div id="booking-options-container" class="booking-options">' +
+                            '<div class="booking-card" onclick="confirmBooking(\'Train\')">' +
+                                '<div class="icon">🚆</div><h4>Train</h4>' +
+                            '</div>' +
+                            '<div class="booking-card" onclick="confirmBooking(\'Bus\')">' +
+                                '<div class="icon">🚌</div><h4>Bus</h4>' +
+                            '</div>' +
+                            '<div class="booking-card" onclick="confirmBooking(\'Car\')">' +
+                                '<div class="icon">🚗</div><h4>Cab/Car</h4>' +
+                            '</div>' +
+                            '<div class="booking-card" onclick="confirmBooking(\'Airplane\')">' +
+                                '<div class="icon">✈️</div><h4>Flight</h4>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div id="schedule-container" style="display:none; text-align:left;"></div>' +
+                        '<div id="passenger-form-container" style="display:none; text-align:left;">' +
+                            '<form id="passenger-form" class="premium-form">' +
+                                '<div class="form-grid">' +
+                                    '<div class="form-group full-width">' +
+                                        '<label for="p-name">Full Name</label>' +
+                                        '<input type="text" id="p-name" required placeholder="Enter passenger name">' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="p-age">Age</label>' +
+                                        '<input type="number" id="p-age" required min="1" max="120" placeholder="Age">' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="p-gender">Gender</label>' +
+                                        '<select id="p-gender" required>' +
+                                            '<option value="" disabled selected>Select</option>' +
+                                            '<option value="Male">Male</option>' +
+                                            '<option value="Female">Female</option>' +
+                                            '<option value="Other">Other</option>' +
+                                        '</select>' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="p-email">Email</label>' +
+                                        '<input type="email" id="p-email" required placeholder="Email for tickets">' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="p-phone">Phone</label>' +
+                                        '<input type="tel" id="p-phone" required placeholder="Mobile number">' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="p-date">Date of Travel</label>' +
+                                        '<input type="date" id="p-date" required>' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="p-tickets">Passengers</label>' +
+                                        '<input type="number" id="p-tickets" required min="1" max="100" value="1" oninput="calculateTotal()">' +
+                                    '</div>' +
+                                    '<div class="form-group full-width" id="seat-selection-group" style="display:none; margin-top:10px;">' +
+                                        '<label>Allocated Seats</label>' +
+                                        '<div id="allocated-seats" style="padding:12px; background:var(--bg-alt); border-radius:8px; font-weight:bold; color:var(--primary); font-size:1.1rem;">Seats will be auto-allocated.</div>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div class="price-summary-box">' +
+                                    '<div class="summary-row"><span>Ticket Price (<span id="summary-provider"></span>):</span><strong id="summary-unit-price">₹0</strong></div>' +
+                                    '<div class="summary-row total"><span>Total Amount:</span><strong id="summary-total-price">₹0</strong></div>' +
+                                '</div>' +
+                                '<button type="submit" class="btn btn-primary w-100 premium-submit">Complete Booking &rarr;</button>' +
+                            '</form>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        var bookingModal = document.getElementById('booking-modal');
+        document.querySelector('.close-booking').addEventListener('click', function() {
+            bookingModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            setTimeout(resetBookingModal, 300);
+        });
+
+        document.getElementById('back-to-modes').addEventListener('click', function() {
+            if (document.getElementById('passenger-form-container').style.display === 'block') {
+                var type = bookingModal.getAttribute('data-mode') || 'Airplane';
+                confirmBooking(type);
+            } else {
+                resetBookingModal();
+            }
+        });
+
+        document.getElementById('passenger-form').addEventListener('submit', submitFinalBooking);
+    }
+
+    function resetBookingModal() {
+        var sc = document.getElementById('schedule-container');
+        var pf = document.getElementById('passenger-form-container');
+        var bo = document.getElementById('booking-options-container');
+        var bt = document.getElementById('back-to-modes');
+        var bs = document.getElementById('booking-subtitle');
+        if(sc) sc.style.display = 'none';
+        if(pf) pf.style.display = 'none';
+        if(bo) bo.style.display = 'flex';
+        if(bt) bt.style.display = 'none';
+        if(bs) bs.textContent = 'Choose your preferred mode of travel.';
+    }
+
+    function generateScheduleData(mode, destination) {
+        var sources = ['New Delhi', 'Mumbai', 'Bangalore', 'Chennai', 'Kolkata'];
+        var randomSource = sources[Math.floor(Math.random() * sources.length)];
+        var finalSource = randomSource;
+        if (destination.includes(randomSource)) {
+            finalSource = sources.find(function(s) { return !destination.includes(s); }) || 'Hyderabad';
+        }
+        var schedules = [];
+        var count = Math.floor(Math.random() * 3) + 2;
+        var providers = {
+            'Train': ['Rajdhani Express', 'Shatabdi Exp', 'Vande Bharat', 'Duronto Exp'],
+            'Bus': ['Volvo AC Sleeper', 'State Transport', 'Garuda Travels', 'Neeta Tours'],
+            'Car': ['Uber Intercity', 'Ola Outstation', 'MakeMyTrip Cabs', 'Savaari'],
+            'Airplane': ['IndiGo', 'Air India', 'SpiceJet', 'Vistara']
+        };
+        for (var i = 0; i < count; i++) {
+            var providerName = providers[mode][Math.floor(Math.random() * providers[mode].length)];
+            var depHour = Math.floor(Math.random() * 24);
+            var arrHour = (depHour + Math.floor(Math.random() * 12) + 1) % 24;
+            var depStr = (depHour < 10 ? '0' : '') + depHour + ':' + (Math.floor(Math.random() * 4) * 15 < 10 ? '0' : '') + (Math.floor(Math.random() * 4) * 15);
+            var arrStr = (arrHour < 10 ? '0' : '') + arrHour + ':' + (Math.floor(Math.random() * 4) * 15 < 10 ? '0' : '') + (Math.floor(Math.random() * 4) * 15);
+            var totalSeats = 0;
+            if(mode === 'Train') totalSeats = Math.floor(Math.random() * 500) + 300;
+            else if(mode === 'Bus') totalSeats = Math.floor(Math.random() * 20) + 30;
+            else if(mode === 'Airplane') totalSeats = Math.floor(Math.random() * 100) + 100;
+            else if(mode === 'Car') totalSeats = 4;
+            var bookedSeats = Math.floor(Math.random() * totalSeats);
+            var emptySeats = totalSeats - bookedSeats;
+            var price = 0;
+            if(mode === 'Airplane') { price = (providerName === 'Air India' || providerName === 'Vistara') ? 8000 : 4500; price += Math.floor(Math.random() * 3000); }
+            else if(mode === 'Train') { price = (providerName === 'Rajdhani Express' || providerName === 'Vande Bharat') ? 3000 : 1500; price += Math.floor(Math.random() * 1000); }
+            else if(mode === 'Bus') { price = (providerName === 'State Transport') ? 800 : 1500; price += Math.floor(Math.random() * 500); }
+            else if(mode === 'Car') { price = (providerName === 'Savaari' || providerName === 'MakeMyTrip Cabs') ? 6000 : 4000; price += Math.floor(Math.random() * 2000); }
+            schedules.push({
+                id: mode.substring(0,1).toUpperCase() + Math.floor(Math.random() * 1000),
+                provider: providerName,
+                source: finalSource,
+                destination: destination.replace(' Tour', ''),
+                departure: depStr,
+                arrival: arrStr,
+                totalSeats: totalSeats,
+                bookedSeats: bookedSeats,
+                emptySeats: emptySeats,
+                price: price
+            });
+        }
+        return schedules;
+    }
+
+    window.bookPackage = function(title) {
+        createBookingModal();
+        resetBookingModal();
+        var bookingModal = document.getElementById('booking-modal');
+        var bookingTitle = document.getElementById('booking-title');
+        bookingTitle.textContent = 'Book: ' + title;
+        bookingModal.setAttribute('data-package', title);
+        bookingModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.confirmBooking = function(type) {
+        var bookingModal = document.getElementById('booking-modal');
+        var title = bookingModal.getAttribute('data-package').replace('Book: ', '');
+        bookingModal.setAttribute('data-mode', type);
+
+        document.getElementById('booking-options-container').style.display = 'none';
+        document.getElementById('passenger-form-container').style.display = 'none';
+        document.getElementById('back-to-modes').style.display = 'inline-block';
+        document.getElementById('booking-subtitle').textContent = 'Available ' + type + ' schedules to ' + title.replace(' Tour', '');
+
+        var scheduleContainer = document.getElementById('schedule-container');
+        scheduleContainer.style.display = 'block';
+
+        var schedules = generateScheduleData(type, title);
+        if (schedules.length === 0) {
+            scheduleContainer.innerHTML = '<p style="text-align:center;">No schedules available at the moment.</p>';
+            return;
+        }
+
+        var html = '<div class="schedule-list">';
+        schedules.forEach(function(sch) {
+            var fillPercentage = (sch.bookedSeats / sch.totalSeats) * 100;
+            var availabilityColor = 'var(--secondary)';
+            if (fillPercentage > 90) availabilityColor = 'var(--primary)';
+            else if (fillPercentage > 70) availabilityColor = '#E8A317';
+            var modeIcon = type === 'Airplane' ? '✈️' : type === 'Train' ? '🚆' : type === 'Bus' ? '🚌' : '🚗';
+            html +=
+                '<div class="schedule-card">' +
+                    '<div class="schedule-header"><h4>' + sch.provider + ' <span class="badge">' + sch.id + '</span></h4></div>' +
+                    '<div class="schedule-route">' +
+                        '<div class="time-block"><span class="time">' + sch.departure + '</span><span class="city">' + sch.source + '</span></div>' +
+                        '<div class="route-line"><span class="dot"></span><span class="line"></span><span class="icon">' + modeIcon + '</span><span class="line"></span><span class="dot"></span></div>' +
+                        '<div class="time-block right"><span class="time">' + sch.arrival + '</span><span class="city">' + sch.destination + '</span></div>' +
+                    '</div>' +
+                    '<div class="schedule-seats">' +
+                        '<div class="seat-stats"><span><strong>' + sch.emptySeats + '</strong> Seats Available</span><span>(' + sch.bookedSeats + '/' + sch.totalSeats + ' Booked)</span></div>' +
+                        '<div class="progress-bar"><div class="progress-fill" style="width:' + fillPercentage + '%; background-color:' + availabilityColor + ';"></div></div>' +
+                    '</div>' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">' +
+                        '<div style="font-size:1.4rem; font-weight:bold; color:var(--secondary);">₹' + sch.price.toLocaleString('en-IN') + '</div>' +
+                        '<button class="btn btn-primary" onclick="bookFinalSeat(\'' + sch.provider.replace(/'/g, "\\'") + '\', \'' + sch.source.replace(/'/g, "\\'") + '\', \'' + sch.destination.replace(/'/g, "\\'") + '\', \'' + sch.departure + '\', ' + sch.price + ', ' + sch.emptySeats + ')">Book Seat</button>' +
+                    '</div>' +
+                '</div>';
+        });
+        html += '</div>';
+        scheduleContainer.innerHTML = html;
+    };
+
+    window.bookFinalSeat = function(provider, source, dest, time, price, emptySeats) {
+        document.getElementById('schedule-container').style.display = 'none';
+        document.getElementById('booking-subtitle').textContent = 'Enter details for ' + provider + ' at ' + time;
+        document.getElementById('passenger-form-container').style.display = 'block';
+
+        var bookingModal = document.getElementById('booking-modal');
+        bookingModal.setAttribute('data-provider', provider);
+        bookingModal.setAttribute('data-source', source);
+        bookingModal.setAttribute('data-dest', dest);
+        bookingModal.setAttribute('data-time', time);
+        bookingModal.setAttribute('data-price', price);
+        bookingModal.setAttribute('data-empty-seats', emptySeats);
+        bookingModal.setAttribute('data-base-seat', Math.floor(Math.random() * 20) + 1);
+
+        document.getElementById('summary-provider').textContent = provider;
+        document.getElementById('summary-unit-price').textContent = '₹' + price.toLocaleString('en-IN');
+        calculateTotal();
+    };
+
+    window.calculateTotal = function() {
+        var bookingModal = document.getElementById('booking-modal');
+        if(!bookingModal) return;
+        var price = parseInt(bookingModal.getAttribute('data-price')) || 0;
+        var availableSeats = parseInt(bookingModal.getAttribute('data-empty-seats')) || 100;
+        var mode = bookingModal.getAttribute('data-mode') || 'Airplane';
+        var baseSeat = parseInt(bookingModal.getAttribute('data-base-seat')) || 1;
+        var tickets = parseInt(document.getElementById('p-tickets').value) || 1;
+        var total = price * tickets;
+        document.getElementById('summary-total-price').textContent = '₹' + total.toLocaleString('en-IN');
+        var seatGroup = document.getElementById('seat-selection-group');
+        var allocatedSeatsDiv = document.getElementById('allocated-seats');
+        if (mode === 'Car') {
+            if(seatGroup) seatGroup.style.display = 'none';
+        } else {
+            if(seatGroup) seatGroup.style.display = 'block';
+            if (allocatedSeatsDiv) {
+                var actualTickets = Math.min(tickets, availableSeats);
+                var allocated = [];
+                for(var i = 0; i < actualTickets; i++) {
+                    if(mode === 'Airplane') allocated.push((baseSeat + Math.floor(i / 6)) + String.fromCharCode(65 + (i % 6)));
+                    else if(mode === 'Train') allocated.push('B1-' + (baseSeat + i));
+                    else if(mode === 'Bus') allocated.push('W' + (baseSeat + i));
+                }
+                allocatedSeatsDiv.textContent = actualTickets === 0 ? 'No seats available' : allocated.join(', ');
+            }
+        }
+    };
+
+    window.submitFinalBooking = function(e) {
+        e.preventDefault();
+        var name = document.getElementById('p-name').value;
+        var requestedTickets = parseInt(document.getElementById('p-tickets').value) || 1;
+        var bookingModal = document.getElementById('booking-modal');
+        var provider = bookingModal.getAttribute('data-provider');
+        var dest = bookingModal.getAttribute('data-dest');
+        var mode = bookingModal.getAttribute('data-mode');
+        var availableSeats = parseInt(bookingModal.getAttribute('data-empty-seats')) || 0;
+        var price = parseInt(bookingModal.getAttribute('data-price')) || 0;
+
+        var bookedTickets = requestedTickets;
+        var rejectedTickets = 0;
+
+        if (requestedTickets > availableSeats) {
+            bookedTickets = availableSeats;
+            rejectedTickets = requestedTickets - availableSeats;
+        }
+
+        var msg = '';
+        if (bookedTickets === 0) {
+            msg = 'Sorry, no seats available! 0 tickets booked, ' + rejectedTickets + ' rejected.';
+            showToast('Booking Failed', msg, true);
+        } else {
+            var seatsStr = '';
+            if (mode !== 'Car') {
+                var allocatedSeatsDiv = document.getElementById('allocated-seats');
+                if (allocatedSeatsDiv) seatsStr = ' | Seats: ' + allocatedSeatsDiv.textContent;
+            }
+            var total = '₹' + (price * bookedTickets).toLocaleString('en-IN');
+            if (rejectedTickets > 0) {
+                msg = 'Partial booking: ' + bookedTickets + ' ticket(s) booked for ' + name + ' on ' + provider + '. ' + rejectedTickets + ' rejected. Total: ' + total + seatsStr;
+                showToast('Partial Booking', msg, true);
+            } else {
+                msg = bookedTickets + ' ticket(s) booked for ' + name + ' on ' + provider + ' to ' + dest + '. Total: ' + total + seatsStr;
+                showToast('Booking Confirmed!', msg, false);
+            }
+        }
+
+        document.getElementById('passenger-form').reset();
+        if (bookingModal) bookingModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        setTimeout(resetBookingModal, 300);
+    };
+
+    // --- HOTEL BOOKING LOGIC ---
+    window.bookHotel = function(name, price) {
+        createHotelBookingModal();
+        var modal = document.getElementById('hotel-booking-modal');
+        document.getElementById('hotel-booking-title').textContent = 'Book Hotel: ' + name;
+        document.getElementById('hotel-booking-price').textContent = 'Rate: ' + price;
+
+        document.getElementById('hotel-details-form').style.display = 'flex';
+        document.getElementById('hotel-payment-options').style.display = 'none';
+        document.getElementById('hotel-payment-form').style.display = 'none';
+
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeHotelBookingModal = function() {
+        var modal = document.getElementById('hotel-booking-modal');
+        if(modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    };
+
+    window.proceedToHotelPayment = function(e) {
+        e.preventDefault();
+        document.getElementById('hotel-details-form').style.display = 'none';
+        document.getElementById('hotel-payment-options').style.display = 'flex';
+    };
+
+    window.selectHotelPayment = function(method) {
+        document.getElementById('hotel-payment-options').style.display = 'none';
+        document.getElementById('hotel-payment-form').style.display = 'block';
+        document.getElementById('selected-payment-method').textContent = method;
+
+        // Show/hide card fields
+        var cardFields = document.getElementById('card-fields');
+        if (method === 'UPI') {
+            cardFields.style.display = 'none';
+            document.getElementById('upi-field').style.display = 'block';
+        } else {
+            cardFields.style.display = 'block';
+            document.getElementById('upi-field').style.display = 'none';
+        }
+    };
+
+    window.submitHotelBooking = function(e) {
+        e.preventDefault();
+        var name = document.getElementById('hd-name').value;
+        showToast('Hotel Booked!', 'Your hotel reservation for ' + name + ' has been confirmed. Confirmation sent to your email.', false);
+        closeHotelBookingModal();
+    };
+
+    function createHotelBookingModal() {
+        if (document.getElementById('hotel-booking-modal')) return;
+        var modalHTML =
+            '<div id="hotel-booking-modal" class="modal">' +
+                '<div class="modal-content" style="max-width:550px; width:90%; max-height:90vh; overflow-y:auto;">' +
+                    '<span class="close-modal" onclick="closeHotelBookingModal()">&times;</span>' +
+                    '<div class="modal-info" style="text-align:center; width:100%; padding:30px;">' +
+                        '<h3 id="hotel-booking-title" style="margin-bottom:10px; font-size:1.6rem;">Book Hotel</h3>' +
+                        '<p id="hotel-booking-price" style="margin-bottom:25px; font-size:1.15rem; font-weight:bold; color:var(--secondary);"></p>' +
+
+                        '<div id="hotel-details-form" style="display:flex; flex-direction:column; text-align:left;">' +
+                            '<form id="h-details-form" onsubmit="proceedToHotelPayment(event)" class="premium-form">' +
+                                '<div class="form-group" style="margin-bottom:15px;">' +
+                                    '<label>Full Name</label>' +
+                                    '<input type="text" id="hd-name" required placeholder="Primary guest name">' +
+                                '</div>' +
+                                '<div class="form-group" style="margin-bottom:15px;">' +
+                                    '<label>Email</label>' +
+                                    '<input type="email" id="hd-email" required placeholder="Email for confirmation">' +
+                                '</div>' +
+                                '<div class="form-group" style="margin-bottom:15px;">' +
+                                    '<label>Mobile Number</label>' +
+                                    '<input type="tel" id="hd-mobile" required placeholder="Mobile number">' +
+                                '</div>' +
+                                '<div class="form-group" style="margin-bottom:15px;">' +
+                                    '<label>Number of Guests</label>' +
+                                    '<input type="number" id="hd-people" required min="1" max="20" placeholder="Number of guests">' +
+                                '</div>' +
+                                '<div class="form-group" style="margin-bottom:25px;">' +
+                                    '<label>Govt. ID Proof (PDF)</label>' +
+                                    '<input type="file" id="hd-idproof" accept=".pdf" required style="padding:10px; border:1px dashed var(--border); border-radius:8px; background:var(--bg);">' +
+                                    '<small style="color:var(--fg-muted); display:block; margin-top:4px;">Upload Aadhar, PAN, or Passport</small>' +
+                                '</div>' +
+                                '<button type="submit" class="btn btn-primary w-100 premium-submit">Proceed to Payment &rarr;</button>' +
+                            '</form>' +
+                        '</div>' +
+
+                        '<div id="hotel-payment-options" style="display:none; flex-direction:column; gap:12px;">' +
+                            '<h4 style="margin-bottom:8px; text-align:left;">Select Payment Method</h4>' +
+                            '<div class="booking-card" onclick="selectHotelPayment(\'Credit/Debit Card\')" style="display:flex; align-items:center; gap:14px; padding:16px 20px;">' +
+                                '<span style="font-size:1.6rem;">💳</span><span style="font-weight:600;">Credit / Debit Card</span>' +
+                            '</div>' +
+                            '<div class="booking-card" onclick="selectHotelPayment(\'UPI\')" style="display:flex; align-items:center; gap:14px; padding:16px 20px;">' +
+                                '<span style="font-size:1.6rem;">📱</span><span style="font-weight:600;">UPI Payment</span>' +
+                            '</div>' +
+                            '<div class="booking-card" onclick="selectHotelPayment(\'Net Banking\')" style="display:flex; align-items:center; gap:14px; padding:16px 20px;">' +
+                                '<span style="font-size:1.6rem;">🏦</span><span style="font-weight:600;">Net Banking</span>' +
+                            '</div>' +
+                            '<button class="btn btn-outline w-100" onclick="document.getElementById(\'hotel-payment-options\').style.display=\'none\'; document.getElementById(\'hotel-details-form\').style.display=\'flex\';" style="margin-top:8px;">&larr; Back</button>' +
+                        '</div>' +
+
+                        '<div id="hotel-payment-form" style="display:none; text-align:left;">' +
+                            '<form id="h-pay-form" onsubmit="submitHotelBooking(event)" class="premium-form">' +
+                                '<p style="margin-bottom:16px; color:var(--fg-muted); font-size:0.9rem;">Paying via: <strong id="selected-payment-method"></strong></p>' +
+                                '<div id="card-fields">' +
+                                    '<div class="form-group" style="margin-bottom:15px;">' +
+                                        '<label>Card Number</label>' +
+                                        '<input type="text" required placeholder="1234 5678 9012 3456" maxlength="19">' +
+                                    '</div>' +
+                                    '<div class="form-grid" style="margin-bottom:15px;">' +
+                                        '<div class="form-group"><label>Expiry</label><input type="text" required placeholder="MM/YY" maxlength="5"></div>' +
+                                        '<div class="form-group"><label>CVV</label><input type="text" required placeholder="123" maxlength="4"></div>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div id="upi-field" style="display:none; margin-bottom:15px;">' +
+                                    '<div class="form-group"><label>UPI ID</label><input type="text" required placeholder="yourname@upi"></div>' +
+                                '</div>' +
+                                '<button type="submit" class="btn btn-primary w-100 premium-submit">Confirm & Pay</button>' +
+                                '<button class="btn btn-outline w-100" style="margin-top:10px;" onclick="document.getElementById(\'hotel-payment-form\').style.display=\'none\'; document.getElementById(\'hotel-payment-options\').style.display=\'flex\'; return false;">&larr; Back</button>' +
+                            '</form>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+
+    // --- CONTACT FORM ---
+    if(contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var name = document.getElementById('c-name').value;
+            showToast('Message Sent!', 'Thank you, ' + name + '. We will get back to you within 24 hours.', false);
+            contactForm.reset();
+        });
+    }
+
+    // --- SCROLL ANIMATIONS ---
+    function initScrollAnimations() {
+        var elements = document.querySelectorAll('.fade-in-up');
+        if (!('IntersectionObserver' in window)) {
+            elements.forEach(function(el) { el.classList.add('visible'); });
+            return;
+        }
+        var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        elements.forEach(function(el) {
+            if (!el.classList.contains('visible')) {
+                observer.observe(el);
+            }
+        });
+    }
+
+    // --- SMOOTH SCROLL FOR NAV LINKS ---
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                var offset = 80;
+                var targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+            }
+        });
+    });
+
+    // Set min date for date inputs to today
+    document.addEventListener('change', function(e) {
+        if (e.target.type === 'date') {
+            var today = new Date().toISOString().split('T')[0];
+            if (e.target.value && e.target.value < today) {
+                e.target.value = today;
+            }
+        }
+    });
+    </script>
+</body>
+</html>
